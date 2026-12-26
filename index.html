@@ -1,609 +1,376 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#12121a">
-<title>Калькулятор персонажа</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111114">
+<title>ТРПГ — калькулятор персонажа</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body {
-    font-family:-apple-system,"Segoe UI",Roboto,sans-serif;
-    background:#12121a; color:#e8e8f0;
-    padding:12px; padding-bottom:24px; min-height:100vh; font-size:14px;
-  }
-  h1 { font-size:18px; text-align:center; color:#ffb84d; margin-bottom:8px; }
-  .card {
-    background:#1e1e2a; border-radius:14px; padding:14px;
-    margin-bottom:10px; border:1px solid #2c2c3e;
-  }
-  .card h2 {
-    font-size:12px; color:#8a8aa8; text-transform:uppercase;
-    letter-spacing:.5px; margin-bottom:10px;
-  }
-  .row {
-    display:flex; align-items:center; justify-content:space-between;
-    padding:6px 0; border-bottom:1px solid #26263a;
-  }
-  .row:last-child { border-bottom:none; }
-  .row label { font-size:14px; flex:1; }
-  input[type="number"], input[type="text"] {
-    padding:8px; font-size:14px; text-align:center;
-    background:#12121a; color:#fff; border:1px solid #3a3a55;
-    border-radius:8px; outline:none;
-  }
-  input[type="number"] { width:70px; }
-  input[type="text"] { width:140px; text-align:left; }
-  input:focus { border-color:#ffb84d; }
-  input::-webkit-outer-spin-button,
-  input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
-  input[type="number"] { -moz-appearance:textfield; }
-
-  /* Base stats */
-  .base-stats {
-    display:grid; grid-template-columns:repeat(4,1fr);
-    gap:6px; margin-top:10px;
-  }
-  .base-stats div {
-    background:#12121a; border-radius:8px; padding:6px 4px;
-    text-align:center; font-size:11px; color:#8a8aa8;
-  }
-  .base-stats b { display:block; font-size:16px; color:#e8e8f0; margin-top:2px; }
-
-  /* Percent table */
-  .pct-table { width:100%; border-collapse:collapse; margin-top:8px; }
-  .pct-table th {
-    font-size:11px; color:#8a8aa8; font-weight:400;
-    padding:4px; text-align:center;
-  }
-  .pct-table td { padding:4px; text-align:center; }
-  .pct-table td:first-child {
-    text-align:left; font-size:13px; color:#c8c8d8; padding-left:0;
-  }
-  .pct-table input { width:64px; }
-
-  /* Equipment */
-  .equip-item {
-    background:#12121a; border-radius:10px;
-    padding:10px; margin-bottom:8px; border:1px solid #2c2c3e;
-  }
-  .equip-header {
-    display:flex; gap:6px; margin-bottom:8px; align-items:center;
-  }
-  .equip-header input { flex:1; width:auto; text-align:left; }
-  .equip-header button {
-    background:#3a2a2a; color:#ff6b6b; border:none;
-    width:32px; height:32px; border-radius:8px; font-size:16px;
-    cursor:pointer; flex-shrink:0;
-  }
-  .equip-stats {
-    display:grid; grid-template-columns:34px 1fr 1fr;
-    gap:4px; align-items:center;
-  }
-  .equip-stats span { font-size:12px; color:#8a8aa8; }
-  .equip-stats input { width:100%; padding:6px; font-size:13px; }
-
-  .add-btn {
-    width:100%; padding:10px; margin-top:8px;
-    background:#2a2a3e; color:#ffb84d; border:1px dashed #ffb84d55;
-    border-radius:10px; font-size:14px; cursor:pointer;
-    font-weight:500;
-  }
-  .add-btn:active { background:#3a3a4e; }
-
-  /* Result */
-  .result-card {
-    background:linear-gradient(135deg,#2a1f4a,#1e1e2a);
-    border:1px solid #ffb84d55;
-  }
-  .final-stats {
-    display:grid; grid-template-columns:repeat(2,1fr);
-    gap:8px; margin-bottom:12px;
-  }
-  .final-stat {
-    background:#12121a; border-radius:10px; padding:10px;
-    text-align:center; border:1px solid #2c2c3e;
-  }
-  .final-stat .label {
-    font-size:11px; color:#8a8aa8; text-transform:uppercase;
-  }
-  .final-stat .value {
-    font-size:26px; font-weight:700; color:#ffb84d;
-    line-height:1.1; margin-top:4px;
-  }
-  .final-stat .breakdown {
-    font-size:10px; color:#6a6a88; margin-top:4px;
-    word-break:break-word; line-height:1.3;
-  }
-
-  /* Toolbar */
-  .toolbar {
-    display:flex; gap:6px; margin-bottom:10px;
-  }
-  .toolbar button {
-    flex:1; padding:10px; border:none; border-radius:10px;
-    font-size:13px; font-weight:600; cursor:pointer;
-  }
-  .toolbar .save { background:#ffb84d; color:#12121a; }
-  .toolbar .load { background:#2a2a3e; color:#e8e8f0; }
-  .toolbar .new  { background:#2a2a3e; color:#e8e8f0; }
-
-  /* Modal */
-  .modal-bg {
-    display:none; position:fixed; inset:0; background:rgba(0,0,0,.7);
-    z-index:100; padding:20px; align-items:center; justify-content:center;
-  }
-  .modal-bg.show { display:flex; }
-  .modal {
-    background:#1e1e2a; border-radius:14px; padding:16px;
-    width:100%; max-width:400px; max-height:80vh; overflow-y:auto;
-    border:1px solid #3a3a55;
-  }
-  .modal h3 { font-size:16px; margin-bottom:12px; color:#ffb84d; }
-  .char-item {
-    display:flex; align-items:center; gap:8px;
-    background:#12121a; border-radius:10px; padding:10px;
-    margin-bottom:6px;
-  }
-  .char-item .info { flex:1; }
-  .char-item .name { font-size:14px; font-weight:600; }
-  .char-item .sub { font-size:11px; color:#8a8aa8; margin-top:2px; }
-  .char-item button {
-    background:#2a2a3e; color:#e8e8f0; border:none;
-    padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer;
-  }
-  .char-item button.del { background:#3a2a2a; color:#ff6b6b; }
-  .modal .close {
-    width:100%; padding:10px; margin-top:8px;
-    background:#2a2a3e; color:#e8e8f0; border:none;
-    border-radius:10px; font-size:14px; cursor:pointer;
-  }
-  .empty { text-align:center; color:#6a6a88; padding:20px; font-size:13px; }
+:root{color-scheme:dark;--bg:#101014;--panel:#1a1a20;--panel2:#222229;--line:#39343a;--gold:#d8b66b;--gold2:#f0d99c;--text:#eee9df;--muted:#a9a29a;--red:#d87979;--green:#9bc58b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#252129 0,#121216 48%,#0d0d10 100%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:18px 12px 40px}
+main{width:min(980px,100%);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
+h1{font-size:clamp(22px,5vw,30px);margin:0;color:var(--gold2);letter-spacing:.04em}
+h2{font-size:17px;color:var(--gold2);margin:0 0 14px}
+h3{font-size:15px;margin:0;color:var(--gold2)}
+.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.card{background:linear-gradient(145deg,rgba(35,33,39,.97),rgba(23,23,29,.97));border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #0003}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+label{font-size:12px;color:var(--muted)}
+input{width:100%;min-width:0;background:#111116;border:1px solid #49434a;border-radius:9px;color:var(--text);padding:10px 11px;font:inherit;outline:none}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 2px #d8b66b22}
+input[type=number]{font-variant-numeric:tabular-nums}
+button{border:1px solid #78633d;background:linear-gradient(#3a3021,#29231b);color:var(--gold2);padding:10px 14px;border-radius:10px;font:600 14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer}
+button:active{transform:translateY(1px)}
+button.secondary{border-color:#4a454b;background:#242329;color:var(--text)}
+button.danger{border-color:#764747;background:#382323;color:#f0b0b0}
+button.small{padding:7px 10px;font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.stat-head,.stat-row{display:grid;grid-template-columns:1.1fr repeat(4,minmax(0,1fr));gap:7px;align-items:center}
+.stat-head{color:var(--muted);font-size:11px;text-align:center;padding:0 2px 7px}
+.stat-head span:first-child{text-align:left}
+.stat-row{padding:9px 0;border-top:1px solid #ffffff12}
+.stat-name{font-weight:650;color:var(--gold2)}
+.pct{font-size:12px;color:var(--muted);text-align:center}
+.pct input{padding:8px 5px;text-align:center}
+.result-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.result{background:#111116;border:1px solid #4b4234;border-radius:12px;padding:12px 8px;text-align:center}
+.result .name{font-size:12px;color:var(--muted)}
+.result .value{font-size:26px;font-weight:750;color:var(--gold2);font-variant-numeric:tabular-nums}
+.breakdown{margin-top:13px;border-top:1px solid #ffffff15;padding-top:10px}
+.break-row{display:grid;grid-template-columns:1fr repeat(4,minmax(0,1fr));gap:7px;padding:6px 0;font-size:12px}
+.break-row span:not(:first-child){text-align:center;font-variant-numeric:tabular-nums}
+.break-row.head{color:var(--muted)}
+.equip-item{border:1px solid #403a40;background:#15151a;border-radius:12px;padding:12px;margin:9px 0}
+.equip-top{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.equip-top input{flex:1}
+.equip-table{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.equip-stat{border-top:1px solid #ffffff12;padding-top:8px;margin-top:8px}
+.equip-stat strong{display:block;color:var(--gold2);font-size:12px;margin-bottom:6px}
+.equip-stat .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.equip-stat label{text-align:center;font-size:10px}
+.note{font-size:12px;color:var(--muted)}
+.status{font-size:12px;color:var(--green);min-height:18px;margin-top:8px}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.open{display:flex}
+.modal-box{width:min(560px,100%);max-height:85vh;overflow:auto;background:#1c1b21;border:1px solid #61513a;border-radius:16px;padding:16px;box-shadow:0 20px 70px #0009}
+.saved-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff16;padding:10px 0}
+.saved-item:last-child{border:0}
+.saved-name{font-weight:650;overflow-wrap:anywhere}
+.saved-meta{font-size:11px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:20px}
+@media(max-width:600px){
+ body{padding:12px 9px 30px}.card{padding:13px;border-radius:13px}
+ .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat-head,.stat-row{grid-template-columns:72px repeat(4,minmax(0,1fr));gap:4px}
+ .stat-head{font-size:9px}.stat-name{font-size:12px}.pct input{font-size:12px;padding:8px 2px}
+ .result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .equip-table{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .break-row{grid-template-columns:80px repeat(4,minmax(0,1fr));gap:3px;font-size:10px}
+ header{align-items:flex-start;flex-direction:column}
+}
 </style>
 </head>
 <body>
+<main>
+<header>
+ <div><h1>Калькулятор ТРПГ</h1><div class="sub">Характеристики персонажа · автоматический расчёт</div></div>
+ <div class="actions"><button id="newBtn" class="secondary">Новый</button><button id="savedBtn">Персонажи</button></div>
+</header>
 
-<h1>🎲 Калькулятор персонажа</h1>
+<section class="card">
+ <h2>Персонаж</h2>
+ <div class="grid">
+  <div class="field"><label for="charName">Имя персонажа</label><input id="charName" type="text" placeholder="Имя"></div>
+  <div class="field"><label for="level">Уровень</label><input id="level" type="number" min="1" step="1" value="1"></div>
+ </div>
+ <div class="note" style="margin-top:9px">Базовые характеристики рассчитываются автоматически по уровню.</div>
+</section>
 
-<div class="toolbar">
-  <button class="save" onclick="saveCharacter()">💾 Сохранить</button>
-  <button class="load" onclick="openList()">📂 Персонажи</button>
-  <button class="new" onclick="newCharacter()">➕ Новый</button>
-</div>
+<section class="card">
+ <h2>Раса и класс</h2>
+ <div class="grid">
+  <div class="field"><label for="raceName">Раса</label><input id="raceName" type="text" placeholder="Человек"></div>
+  <div class="field"><label for="className">Класс</label><input id="className" type="text" placeholder="Класс"></div>
+ </div>
+ <div style="margin-top:15px" class="stat-head"><span>Характеристика</span><span>База</span><span>Раса %</span><span>Класс %</span><span>Итого %</span></div>
+ <div id="pctRows"></div>
+ <div class="note" style="margin-top:8px">Итоговый процент = процент расы + процент класса − 100. Для человека и обычного класса указывай 100%.</div>
+</section>
 
-<div class="card">
-  <h2>Персонаж</h2>
-  <div class="row">
-    <label>Имя</label>
-    <input type="text" id="charName" placeholder="Безымянный" style="width:180px;">
-  </div>
-  <div class="row">
-    <label>Уровень</label>
-    <input type="number" id="level" min="1" value="1">
-  </div>
-  <div class="base-stats">
-    <div>HP<b id="base-hp">25</b></div>
-    <div>Атака<b id="base-atk">8</b></div>
-    <div>Магия<b id="base-mag">8</b></div>
-    <div>Ловкость<b id="base-agi">6</b></div>
-  </div>
-</div>
+<section class="card">
+ <div class="section-head"><h2 style="margin:0">Снаряжение</h2><button id="addEquipBtn" class="small">＋ Добавить предмет</button></div>
+ <div class="note">Для каждого предмета можно указать плоский бонус (+) и процентный бонус (%) к любой характеристике.</div>
+ <div id="equipmentList"></div>
+</section>
 
-<div class="card">
-  <h2>Раса и Класс (%)</h2>
-  <div class="row">
-    <label>Раса</label>
-    <input type="text" id="raceName" placeholder="Название" style="width:180px;">
-  </div>
-  <div class="row">
-    <label>Класс</label>
-    <input type="text" id="className" placeholder="Название" style="width:180px;">
-  </div>
-  <table class="pct-table">
-    <tr>
-      <th></th>
-      <th>Раса %</th>
-      <th>Класс %</th>
-      <th>Итого %</th>
-    </tr>
-    <tr>
-      <td>HP</td>
-      <td><input type="number" id="race-hp" value="100"></td>
-      <td><input type="number" id="class-hp" value="100"></td>
-      <td><span id="total-hp" style="color:#ffb84d;">100%</span></td>
-    </tr>
-    <tr>
-      <td>Атака</td>
-      <td><input type="number" id="race-atk" value="100"></td>
-      <td><input type="number" id="class-atk" value="100"></td>
-      <td><span id="total-atk" style="color:#ffb84d;">100%</span></td>
-    </tr>
-    <tr>
-      <td>Магия</td>
-      <td><input type="number" id="race-mag" value="100"></td>
-      <td><input type="number" id="class-mag" value="100"></td>
-      <td><span id="total-mag" style="color:#ffb84d;">100%</span></td>
-    </tr>
-    <tr>
-      <td>Ловкость</td>
-      <td><input type="number" id="race-agi" value="100"></td>
-      <td><input type="number" id="class-agi" value="100"></td>
-      <td><span id="total-agi" style="color:#ffb84d;">100%</span></td>
-    </tr>
-  </table>
-</div>
+<section class="card">
+ <h2>Итоговые характеристики</h2>
+ <div id="resultGrid" class="result-grid"></div>
+ <div class="breakdown">
+  <div class="break-row head"><span>Этап</span><span>HP</span><span>Атака</span><span>Магия</span><span>Ловк.</span></div>
+  <div id="breakdownRows"></div>
+ </div>
+ <div class="note" style="margin-top:9px">Формула: (база после расы/класса + сумма Flat) × (1 + сумма % / 100). Финальные значения округляются вверх.</div>
+</section>
+<div class="status" id="status" aria-live="polite"></div>
+</main>
 
-<div class="card">
-  <h2>Снаряжение</h2>
-  <div id="equipList"></div>
-  <button class="add-btn" onclick="addEquipment()">+ Добавить предмет</button>
-</div>
-
-<div class="card result-card">
-  <h2>Итоговые характеристики</h2>
-  <div class="final-stats">
-    <div class="final-stat">
-      <div class="label">HP</div>
-      <div class="value" id="final-hp">0</div>
-      <div class="breakdown" id="break-hp"></div>
-    </div>
-    <div class="final-stat">
-      <div class="label">Атака</div>
-      <div class="value" id="final-atk">0</div>
-      <div class="breakdown" id="break-atk"></div>
-    </div>
-    <div class="final-stat">
-      <div class="label">Магия</div>
-      <div class="value" id="final-mag">0</div>
-      <div class="breakdown" id="break-mag"></div>
-    </div>
-    <div class="final-stat">
-      <div class="label">Ловкость</div>
-      <div class="value" id="final-agi">0</div>
-      <div class="breakdown" id="break-agi"></div>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="modal" onclick="if(event.target===this)closeList()">
-  <div class="modal">
-    <h3>Сохранённые персонажи</h3>
-    <div id="charList"></div>
-    <button class="close" onclick="closeList()">Закрыть</button>
-  </div>
+<div class="modal" id="savedModal" role="dialog" aria-modal="true" aria-label="Сохранённые персонажи">
+ <div class="modal-box">
+  <div class="section-head"><h2 style="margin:0">Сохранённые персонажи</h2><button id="closeSavedBtn" class="secondary small">Закрыть</button></div>
+  <div class="actions" style="margin:12px 0"><button id="saveBtn">Сохранить текущего</button></div>
+  <div id="savedList"></div>
+ </div>
 </div>
 
 <script>
-/* ============================================================
-   КОНФИГ — формулы твоей системы
-   ============================================================ */
-const CONFIG = {
-  base: (level) => ({
-    hp:  25 + (level - 1) * 30,
-    atk:  8 + (level - 1) * 4,
-    mag:  8 + (level - 1) * 4,
-    agi:  6 + (level - 1) * 4,
-  }),
-  // Раса% + Класс% − 100
-  raceClassTotal: (racePct, classPct) => racePct + classPct - 100,
-  // (значение + Σflat) * (1 + Σ%/100)
-  applyEquipment: (value, flatSum, pctSum) => (value + flatSum) * (1 + pctSum / 100),
-  // Всегда вверх
-  round: (x) => Math.ceil(x - 1e-9), // -1e-9 чтобы 26.000000001 не стал 27
-};
+(() => {
+'use strict';
+const KEYS={current:'trpg_current',list:'trpg_list'};
+const STATS=[
+ {key:'hp',label:'HP'},
+ {key:'attack',label:'Атака'},
+ {key:'magic',label:'Магия'},
+ {key:'agility',label:'Ловкость'}
+];
+const $=id=>document.getElementById(id);
+const num=(v,fallback=0)=>{const n=Number(v);return Number.isFinite(n)?n:fallback};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const defaultState=()=>({
+ name:'',level:1,raceName:'Человек',className:'',
+ racePct:{hp:100,attack:100,magic:100,agility:100},
+ classPct:{hp:100,attack:100,magic:100,agility:100},
+ equipment:[]
+});
+let state=defaultState();
+let activeId=null;
+let saveTimer=null;
 
-/* ============================================================
-   СОСТОЯНИЕ
-   ============================================================ */
-let state = null;
-
-function defaultState() {
-  return {
-    name: '',
-    level: 1,
-    raceName: '',
-    className: '',
-    racePct:  { hp: 100, atk: 100, mag: 100, agi: 100 },
-    classPct: { hp: 100, atk: 100, mag: 100, agi: 100 },
-    equipment: [], // [{ name, hpFlat, hpPct, atkFlat, atkPct, ... }]
-  };
+function readJSON(key,fallback){
+ try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw)}
+ catch(e){console.warn('Не удалось прочитать',key,e);return fallback}
 }
-
-/* ============================================================
-   LOCAL STORAGE
-   ============================================================ */
-const LS_CURRENT = 'trpg_current';
-const LS_LIST = 'trpg_list';
-
-function saveCurrent() {
-  localStorage.setItem(LS_CURRENT, JSON.stringify(state));
+function normalizePct(source,defaultValue=100){
+ const out={};
+ STATS.forEach(s=>out[s.key]=num(source?.[s.key] ?? source?.[s.label],defaultValue));
+ return out;
 }
-function loadCurrent() {
-  try {
-    const raw = localStorage.getItem(LS_CURRENT);
-    if (raw) return Object.assign(defaultState(), JSON.parse(raw));
-  } catch (e) {}
-  return defaultState();
+function normalizeEquipmentItem(item={}){
+ const flatSource=item.flat||item.flatBonus||item.bonusFlat||{};
+ const pctSource=item.pct||item.percent||item.percentBonus||item.bonusPct||{};
+ const out={name:String(item.name??item.title??'Предмет'),flat:{},pct:{}};
+ STATS.forEach(s=>{
+  const k=s.key;
+  out.flat[k]=num(item[k+'Flat'] ?? item[k+'_flat'] ?? flatSource[k] ?? flatSource[s.label],0);
+  out.pct[k]=num(item[k+'Pct'] ?? item[k+'_pct'] ?? pctSource[k] ?? pctSource[s.label],0);
+ });
+ return out;
 }
-function getList() {
-  try { return JSON.parse(localStorage.getItem(LS_LIST)) || []; }
-  catch (e) { return []; }
+function normalizeState(raw){
+ if(!raw||typeof raw!=='object')return defaultState();
+ const base=defaultState();
+ const race=raw.racePct||raw.racePercent||raw.race?.pct||{};
+ const klass=raw.classPct||raw.classPercent||raw.class?.pct||{};
+ const eq=raw.equipment||raw.equip||raw.items||[];
+ return {
+  name:String(raw.name??raw.charName??''),
+  level:Math.max(1,Math.floor(num(raw.level,1))),
+  raceName:String(raw.raceName??raw.race?.name??(typeof raw.race==='string'?raw.race:'Человек')),
+  className:String(raw.className??raw.class?.name??(typeof raw.class==='string'?raw.class:'')),
+  racePct:normalizePct(race,100),
+  classPct:normalizePct(klass,100),
+  equipment:Array.isArray(eq)?eq.map(normalizeEquipmentItem):[]
+ };
 }
-function setList(list) {
-  localStorage.setItem(LS_LIST, JSON.stringify(list));
+function baseStats(level){
+ const lv=Math.max(1,Math.floor(num(level,1)));
+ return {hp:25+(lv-1)*30,attack:8+(lv-1)*4,magic:8+(lv-1)*4,agility:6+(lv-1)*4};
 }
-
-/* ============================================================
-   РАСЧЁТ
-   ============================================================ */
-const STATS = ['hp', 'atk', 'mag', 'agi'];
-
-function computeAll() {
-  const level = Math.max(1, parseInt(document.getElementById('level').value) || 1);
-  const base = CONFIG.base(level);
-
-  // читаем проценты расы/класса из инпутов
-  const racePct = {}, classPct = {}, totalPct = {};
-  for (const k of STATS) {
-    racePct[k]  = parseFloat(document.getElementById('race-' + k).value)  || 0;
-    classPct[k] = parseFloat(document.getElementById('class-' + k).value) || 0;
-    totalPct[k] = CONFIG.raceClassTotal(racePct[k], classPct[k]);
-  }
-
-  // после расы+класса
-  const afterRC = {};
-  for (const k of STATS) afterRC[k] = base[k] * totalPct[k] / 100;
-
-  // сумма flat и % из снаряжения
-  const flatSum = { hp:0, atk:0, mag:0, agi:0 };
-  const pctSum  = { hp:0, atk:0, mag:0, agi:0 };
-  for (const item of state.equipment) {
-    for (const k of STATS) {
-      flatSum[k] += parseFloat(item[k + 'Flat']) || 0;
-      pctSum[k]  += parseFloat(item[k + 'Pct'])  || 0;
-    }
-  }
-
-  // после снаряжения
-  const afterEquip = {};
-  const final = {};
-  for (const k of STATS) {
-    afterEquip[k] = CONFIG.applyEquipment(afterRC[k], flatSum[k], pctSum[k]);
-    final[k] = CONFIG.round(afterEquip[k]);
-  }
-
-  return { level, base, racePct, classPct, totalPct, afterRC, flatSum, pctSum, afterEquip, final };
-}
-
-/* ============================================================
-   РЕНДЕР РЕЗУЛЬТАТА
-   ============================================================ */
-function renderResult() {
-  const r = computeAll();
-
-  // base stats
-  document.getElementById('base-hp').textContent  = r.base.hp;
-  document.getElementById('base-atk').textContent = r.base.atk;
-  document.getElementById('base-mag').textContent = r.base.mag;
-  document.getElementById('base-agi').textContent = r.base.agi;
-
-  // total %
-  for (const k of STATS) {
-    document.getElementById('total-' + k).textContent = r.totalPct[k] + '%';
-  }
-
-  // final + breakdown
-  for (const k of STATS) {
-    document.getElementById('final-' + k).textContent = r.final[k];
-    const f = r.flatSum[k], p = r.pctSum[k];
-    const parts = [];
-    parts.push(`база ${r.base[k]}`);
-    parts.push(`Р/К ${r.totalPct[k]}% → ${fmt(r.afterRC[k])}`);
-    if (f || p) parts.push(`гир: ${f>=0?'+':''}${f}${p?`, ${p>=0?'+':''}${p}%`:''}`);
-    parts.push(`→ ${fmt(r.afterEquip[k])}`);
-    document.getElementById('break-' + k).textContent = parts.join(' · ');
-  }
-}
-
-function fmt(x) {
-  if (Math.abs(x - Math.round(x)) < 1e-6) return Math.round(x);
-  return Math.round(x * 100) / 100;
-}
-
-/* ============================================================
-   СНАРЯЖЕНИЕ — рендер и события
-   ============================================================ */
-function renderEquipment() {
-  const list = document.getElementById('equipList');
-  list.innerHTML = '';
-  if (state.equipment.length === 0) {
-    list.innerHTML = '<div style="color:#6a6a88;font-size:12px;text-align:center;padding:8px;">Нет предметов</div>';
-    return;
-  }
-  state.equipment.forEach((item, idx) => {
-    const div = document.createElement('div');
-    div.className = 'equip-item';
-    div.innerHTML = `
-      <div class="equip-header">
-        <input type="text" placeholder="Название предмета" value="${escapeHtml(item.name || '')}"
-               oninput="updateEquip(${idx}, 'name', this.value)">
-        <button onclick="removeEquip(${idx})">✕</button>
-      </div>
-      <div class="equip-stats">
-        ${statRow(idx, 'hp', 'HP')}
-        ${statRow(idx, 'atk', 'Атака')}
-        ${statRow(idx, 'mag', 'Магия')}
-        ${statRow(idx, 'agi', 'Ловкость')}
-      </div>
-    `;
-    list.appendChild(div);
+function calculate(s){
+ const base=baseStats(s.level),afterRaceClass={},flatSum={},pctSum={},afterFlat={},final={};
+ STATS.forEach(st=>{
+  const k=st.key;
+  const totalPct=num(s.racePct[k],100)+num(s.classPct[k],100)-100;
+  afterRaceClass[k]=base[k]*totalPct/100;
+  flatSum[k]=0;pctSum[k]=0;
+  s.equipment.forEach(item=>{
+   flatSum[k]+=num(item.flat?.[k],0);
+   pctSum[k]+=num(item.pct?.[k],0);
   });
+  afterFlat[k]=afterRaceClass[k]+flatSum[k];
+  final[k]=Math.ceil(afterFlat[k]*(1+pctSum[k]/100)-1e-9);
+ });
+ return {base,afterRaceClass,flatSum,pctSum,afterFlat,final};
+}
+function fmt(v){return Number.isInteger(v)?String(v):String(Math.round(v*100)/100)}
+function esc(str){return String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function renderPctRows(){
+ $('pctRows').innerHTML=STATS.map(st=>{
+  const k=st.key;
+  return `<div class="stat-row">
+   <div class="stat-name">${st.label}</div>
+   <div class="pct" data-base="${k}">—</div>
+   <div class="pct"><input type="number" step="any" data-kind="racePct" data-stat="${k}" aria-label="${st.label}: раса %" /></div>
+   <div class="pct"><input type="number" step="any" data-kind="classPct" data-stat="${k}" aria-label="${st.label}: класс %" /></div>
+   <div class="pct" id="combined-${k}">100%</div>
+  </div>`;
+ }).join('');
+}
+function renderEquipment(){
+ $('equipmentList').innerHTML=state.equipment.length?state.equipment.map((item,i)=>`
+  <div class="equip-item" data-equip-index="${i}">
+   <div class="equip-top"><input type="text" data-equip-name="${i}" value="${esc(item.name)}" aria-label="Название предмета"><button class="danger small" data-remove-equip="${i}">Удалить</button></div>
+   <div class="equip-table">${STATS.map(st=>`<div class="equip-stat"><strong>${st.label}</strong><div class="two">
+    <div><label>Flat (+)</label><input type="number" step="any" data-equip="${i}" data-stat="${st.key}" data-bonus="flat" value="${fmt(item.flat[st.key])}"></div>
+    <div><label>Процент (%)</label><input type="number" step="any" data-equip="${i}" data-stat="${st.key}" data-bonus="pct" value="${fmt(item.pct[st.key])}"></div>
+   </div></div>`).join('')}</div>
+  </div>`).join(''):'<div class="empty">Снаряжение пока не добавлено.</div>';
+}
+function renderResults(){
+ const c=calculate(state);
+ STATS.forEach(st=>{
+  const k=st.key;
+  const baseEl=document.querySelector(`[data-base="${k}"]`);
+  if(baseEl)baseEl.textContent=fmt(c.base[k]);
+  $('combined-'+k).textContent=fmt(num(state.racePct[k])+num(state.classPct[k])-100)+'%';
+ });
+ $('resultGrid').innerHTML=STATS.map(st=>`<div class="result"><div class="name">${st.label}</div><div class="value">${fmt(c.final[st.key])}</div></div>`).join('');
+ const rows=[
+  ['Базовая',c.base],
+  ['После расы и класса',c.afterRaceClass],
+  ['После Flat',c.afterFlat],
+  ['Сумма % предметов',c.pctSum],
+  ['Итог',c.final]
+ ];
+ $('breakdownRows').innerHTML=rows.map(([label,values])=>`<div class="break-row"><span>${label}</span>${STATS.map(st=>`<span>${fmt(values[st.key])}${label==='Сумма % предметов'?'%':''}</span>`).join('')}</div>`).join('');
+}
+function fillForm(){
+ $('charName').value=state.name;
+ $('level').value=state.level;
+ $('raceName').value=state.raceName;
+ $('className').value=state.className;
+ document.querySelectorAll('[data-kind]').forEach(input=>input.value=fmt(state[input.dataset.kind][input.dataset.stat]));
+ renderEquipment();renderResults();
+}
+function setStatus(message,error=false){
+ $('status').textContent=message;
+ $('status').style.color=error?'var(--red)':'var(--green)';
+}
+function persistCurrent(show=false){
+ try{
+  localStorage.setItem(KEYS.current,JSON.stringify(state));
+  if(show)setStatus('Черновик сохранён автоматически.');
+ }catch(e){setStatus('Не удалось сохранить: память браузера недоступна.',true)}
+}
+function scheduleDraftSave(){
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(()=>persistCurrent(false),180);
+}
+function syncSimpleFields(){
+ state.name=$('charName').value;
+ state.level=Math.max(1,Math.floor(num($('level').value,1)));
+ state.raceName=$('raceName').value;
+ state.className=$('className').value;
+ if($('level').value!==String(state.level))$('level').value=state.level;
+}
+function refresh(){
+ renderResults();
+ scheduleDraftSave();
+}
+function newCharacter(){
+ state=defaultState();activeId=null;fillForm();persistCurrent();setStatus('Создан новый персонаж.');
+}
+function getSavedList(){
+ const raw=readJSON(KEYS.list,[]);
+ if(Array.isArray(raw))return raw.map((entry,i)=>({
+  id:entry.id??('legacy-'+i+'-'+String(entry.name??'')),
+  name:String(entry.name??entry.state?.name??'Без имени'),
+  state:normalizeState(entry.state??entry)
+ }));
+ if(raw&&typeof raw==='object')return Object.entries(raw).map(([id,entry])=>({id,name:String(entry.name??entry.state?.name??'Без имени'),state:normalizeState(entry.state??entry)}));
+ return [];
+}
+function writeSavedList(list){
+ localStorage.setItem(KEYS.list,JSON.stringify(list.map(x=>({id:x.id,name:x.name,state:x.state}))));
+}
+function saveCharacter(){
+ syncSimpleFields();
+ const name=state.name.trim()||'Без имени';
+ try{
+  const list=getSavedList();
+  let existing=list.find(x=>x.id===activeId);
+  if(!existing&&activeId===null)existing=list.find(x=>x.name===name&&x._current);
+  const id=existing?.id??('char-'+Date.now()+'-'+Math.random().toString(36).slice(2,7));
+  const next=list.filter(x=>x.id!==id);
+  next.push({id,name,state:clone(state)});
+  writeSavedList(next);activeId=id;persistCurrent();renderSavedList();
+  setStatus('Персонаж сохранён.');
+ }catch(e){setStatus('Ошибка сохранения персонажа. Проверьте свободное место в браузере.',true)}
+}
+function renderSavedList(){
+ const list=getSavedList();
+ $('savedList').innerHTML=list.length?list.map(item=>`
+  <div class="saved-item"><div style="min-width:0"><div class="saved-name">${esc(item.name)}</div><div class="saved-meta">Уровень ${item.state.level}</div></div>
+   <div class="actions"><button class="small" data-load="${esc(item.id)}">Загрузить</button><button class="danger small" data-delete="${esc(item.id)}">×</button></div>
+  </div>`).join(''):'<div class="empty">Сохранённых персонажей пока нет.</div>';
+}
+function loadCharacter(id){
+ const item=getSavedList().find(x=>x.id===id);if(!item)return;
+ state=normalizeState(item.state);activeId=id;fillForm();persistCurrent();$('savedModal').classList.remove('open');setStatus('Персонаж загружен.');
+}
+function deleteCharacter(id){
+ const list=getSavedList().filter(x=>x.id!==id);
+ try{writeSavedList(list);if(activeId===id)activeId=null;renderSavedList();setStatus('Персонаж удалён.')}
+ catch(e){setStatus('Не удалось удалить персонажа.',true)}
 }
 
-function statRow(idx, key, label) {
-  const item = state.equipment[idx] || {};
-  return `
-    <span>${label}</span>
-    <input type="number" placeholder="+flat" value="${item[key + 'Flat'] || ''}"
-           oninput="updateEquip(${idx}, '${key}Flat', this.value)">
-    <input type="number" placeholder="+%" value="${item[key + 'Pct'] || ''}"
-           oninput="updateEquip(${idx}, '${key}Pct', this.value)">
-  `;
-}
+renderPctRows();
+const oldCurrent=readJSON(KEYS.current,null);
+if(oldCurrent)state=normalizeState(oldCurrent);
+fillForm();
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
-}
-
-function updateEquip(idx, field, value) {
-  if (field === 'name') {
-    state.equipment[idx].name = value;
-  } else {
-    state.equipment[idx][field] = value === '' ? '' : parseFloat(value);
-  }
-  saveCurrent();
-  renderResult();
-}
-
-function addEquipment() {
-  state.equipment.push({
-    name: '',
-    hpFlat: '', hpPct: '',
-    atkFlat: '', atkPct: '',
-    magFlat: '', magPct: '',
-    agiFlat: '', agiPct: '',
-  });
-  saveCurrent();
-  renderEquipment();
-  renderResult();
-}
-
-function removeEquip(idx) {
-  state.equipment.splice(idx, 1);
-  saveCurrent();
-  renderEquipment();
-  renderResult();
-}
-
-/* ============================================================
-   ЧТЕНИЕ ФОРМЫ В STATE
-   ============================================================ */
-function readFormToState() {
-  state.name = document.getElementById('charName').value;
-  state.level = Math.max(1, parseInt(document.getElementById('level').value) || 1);
-  state.raceName = document.getElementById('raceName').value;
-  state.className = document.getElementById('className').value;
-  for (const k of STATS) {
-    state.racePct[k]  = parseFloat(document.getElementById('race-' + k).value)  || 0;
-    state.classPct[k] = parseFloat(document.getElementById('class-' + k).value) || 0;
-  }
-}
-
-function writeStateToForm() {
-  document.getElementById('charName').value = state.name || '';
-  document.getElementById('level').value = state.level;
-  document.getElementById('raceName').value = state.raceName || '';
-  document.getElementById('className').value = state.className || '';
-  for (const k of STATS) {
-    document.getElementById('race-' + k).value  = state.racePct[k];
-    document.getElementById('class-' + k).value = state.classPct[k];
-  }
-  renderEquipment();
-  renderResult();
-}
-
-/* ============================================================
-   СОХРАНЕНИЕ / СПИСОК
-   ============================================================ */
-function saveCharacter() {
-  readFormToState();
-  if (!state.name.trim()) {
-    const name = prompt('Введите имя персонажа:', 'Персонаж ' + new Date().toLocaleDateString('ru'));
-    if (!name) return;
-    state.name = name;
-    document.getElementById('charName').value = name;
-  }
-  const list = getList();
-  const existingIdx = list.findIndex(c => c.name === state.name.trim());
-  const snapshot = JSON.parse(JSON.stringify(state));
-  if (existingIdx >= 0) {
-    if (!confirm(`Персонаж "${state.name}" уже существует. Перезаписать?`)) return;
-    list[existingIdx].state = snapshot;
-  } else {
-    list.push({ name: state.name.trim(), state: snapshot });
-  }
-  setList(list);
-  saveCurrent();
-  alert(`Сохранено: ${state.name}`);
-}
-
-function openList() {
-  const list = getList();
-  const container = document.getElementById('charList');
-  if (list.length === 0) {
-    container.innerHTML = '<div class="empty">Пока нет сохранённых персонажей</div>';
-  } else {
-    container.innerHTML = list.map((c, i) => {
-      const s = c.state;
-      const r = computeAllFromState(s);
-      return `
-        <div class="char-item">
-          <div class="info">
-            <div class="name">${escapeHtml(c.name)}</div>
-            <div class="sub">Ур. ${s.level} · HP ${r.final.hp} · Атк ${r.final.atk} · Маг ${r.final.mag} · Лов ${r.final.agi}</div>
-          </div>
-          <button onclick="loadCharacter(${i})">Открыть</button>
-          <button class="del" onclick="deleteCharacter(${i})">✕</button>
-        </div>
-      `;
-    }).join('');
-  }
-  document.getElementById('modal').classList.add('show');
-}
-
-function closeList() {
-  document.getElementById('modal').classList.remove('show');
-}
-
-function loadCharacter(idx) {
-  const list = getList();
-  if (!list[idx]) return;
-  state = Object.assign(defaultState(), list[idx].state);
-  writeStateToForm();
-  saveCurrent();
-  closeList();
-}
-
-function deleteCharacter(idx) {
-  if (!confirm('Удалить персонажа?')) return;
-  const list = getList();
-  list.splice(idx, 1);
-  setList(list);
-  openList();
-}
-
-function newCharacter() {
-  if (!confirm('Создать нового персонажа? Текущий будет потерян (если не сохранён).')) return;
-  state = defaultState();
-  writeStateToForm();
-  saveCurrent();
-}
-
-/* ============================================================
-   УТИЛИТА: расчёт из произвольного state (для списка)
-   ============================================================ */
-function computeAllFromState(s) {
-  const base = CONFIG.base(s.level);
-  const totalPct = {}, afterRC = {};
-  for (const k of STATS) {
-    totalPct[k] = CONFIG.raceClassTotal(s.racePct[k] || 0, s.classPct[k] || 0);
-    afterRC[k] = base[k] * totalPct[k] / 100;
-  }
-  const flatSum = { hp:0, atk:0, mag:0, agi:0 };
-  const pctSum = { hp:0, atk:0, mag:0, agi:0 };
-  for (const item of s.equipment || []) {
-    for (const k of STATS) {
-      flatSum[k] += parseFloat(item[k + 'Flat']) || 0;
-      pctSum[k]  += parseFloat(item[k + 'Pct'])  
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.matches('#charName,#level,#raceName,#className')){
+  syncSimpleFields();refresh();return;
+ }
+ if(t.matches('[data-kind]')){
+  state[t.dataset.kind][t.dataset.stat]=num(t.value,0);refresh();return;
+ }
+ if(t.matches('[data-equip-name]')){
+  const i=Number(t.dataset.equipName);if(state.equipment[i])state.equipment[i].name=t.value;
+  scheduleDraftSave();return;
+ }
+ if(t.matches('[data-equip]')){
+  const i=Number(t.dataset.equip),item=state.equipment[i];if(!item)return;
+  item[t.dataset.bonus][t.dataset.stat]=num(t.value,0);renderResults();scheduleDraftSave();
+ }
+});
+document.addEventListener('click',e=>{
+ const remove=e.target.closest('[data-remove-equip]');
+ if(remove){state.equipment.splice(Number(remove.dataset.removeEquip),1);renderEquipment();renderResults();scheduleDraftSave();return}
+ const load=e.target.closest('[data-load]');if(load){loadCharacter(load.dataset.load);return}
+ const del=e.target.closest('[data-delete]');if(del){deleteCharacter(del.dataset.delete);return}
+});
+$('addEquipBtn').addEventListener('click',()=>{
+ state.equipment.push(normalizeEquipmentItem({name:'Новый предмет'}));renderEquipment();renderResults();scheduleDraftSave();
+});
+$('newBtn').addEventListener('click',()=>{
+ if(!confirm('Создать нового персонажа? Текущий черновик останется в сохранениях браузера.'))return;
+ newCharacter();
+});
+$('savedBtn').addEventListener('click',()=>{$('savedModal').classList.add('open');renderSavedList()});
+$('closeSavedBtn').addEventListener('click',()=>$('savedModal').classList.remove('open'));
+$('savedModal').addEventListener('click',e=>{if(e.target===$('savedModal'))$('savedModal').classList.remove('open')});
+$('saveBtn').addEventListener('click',saveCharacter);
+window.addEventListener('beforeunload',()=>persistCurrent(false));
+})();
+</script>
+</body>
+</html>
