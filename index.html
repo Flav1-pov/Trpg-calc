@@ -226,7 +226,8 @@ function collectRemoteData(){
 }
 function applyRemoteData(data){
  if(!data||typeof data!=='object')throw new Error('Файл GitHub содержит некорректные данные.');
- if(data.current)state=normalizeState(data.current);
+ // Общая база не должна автоматически открывать чужой черновик как текущего персонажа.
+ // Список персонажей и библиотека загружаются, а редактор остаётся пустым.
  if(Array.isArray(data.characters))writeSavedList(data.characters.map((x,i)=>({id:String(x.id||'remote-'+i),name:String(x.name||x.state?.name||'Без имени'),state:normalizeState(x.state||x)})));
  if(Array.isArray(data.equipmentLibrary))writeJSON(KEYS.equipmentLibrary,data.equipmentLibrary.map(normalizeLibraryItem));
  if(Array.isArray(data.raceTemplates))writeJSON(KEYS.raceTemplates,data.raceTemplates.map(x=>normalizeTemplate(x,'race')));
@@ -331,7 +332,7 @@ function renderEquipment(){
 }
 function renderResults(){
  const c=calculate(state);
- STATS.forEach(st=>{$(`[data-base="${st.key}"]`).textContent=fmt(c.base[st.key]);$('combined-'+st.key).textContent=fmt(num(state.racePct[st.key])+num(state.classPct[st.key])-100)+'%'});
+ STATS.forEach(st=>{document.querySelector(`[data-base="${st.key}"]`).textContent=fmt(c.base[st.key]);$('combined-'+st.key).textContent=fmt(num(state.racePct[st.key])+num(state.classPct[st.key])-100)+'%'});
  $('resultGrid').innerHTML=STATS.map(st=>`<div class="result"><div class="name">${st.label}</div><div class="value">${fmt(c.final[st.key])}</div></div>`).join('');
  const rows=[['Базовая',c.base],['После расы и профессии',c.afterRaceClass],['После Flat',c.afterFlat],['Сумма % предметов',c.pctSum],['Итог',c.final]];
  $('breakdownRows').innerHTML=rows.map(([label,values])=>`<div class="break-row"><span>${label}</span>${STATS.map(st=>`<span>${fmt(values[st.key])}${label==='Сумма % предметов'?'%':''}</span>`).join('')}</div>`).join('');
@@ -415,7 +416,7 @@ function deleteLibraryItem(id){try{writeJSON(KEYS.equipmentLibrary,getEquipmentL
 function deleteTemplate(type,id){const key=type==='race'?KEYS.raceTemplates:KEYS.classTemplates;try{writeJSON(key,getTemplates(key,type).filter(x=>x.id!==id));renderTemplateSelects();renderLibrary();setStatus('Шаблон удалён.')}catch(e){setStatus('Не удалось удалить шаблон.',true)}}
 
 renderPctRows();
-const oldCurrent=readJSON(KEYS.current,null);if(oldCurrent)state=normalizeState(oldCurrent);
+// Всегда начинаем с пустого нового персонажа. Старый локальный черновик не подставляется автоматически.
 fillForm();
 
 document.addEventListener('input',e=>{
