@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#111114">
 <title>ТРПГ — калькулятор персонажа</title>
 <style>
-:root{color-scheme:dark;--bg:#101014;--panel:#1a1a20;--panel2:#222229;--line:#39343a;--gold:#d8b66b;--gold2:#f0d99c;--text:#eee9df;--muted:#a9a29a;--red:#d87979;--green:#9bc58b}
+:root{color-scheme:dark;--bg:#101014;--panel:#1a1a20;--line:#39343a;--gold:#d8b66b;--gold2:#f0d99c;--text:#eee9df;--muted:#a9a29a;--red:#d87979;--green:#9bc58b}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#252129 0,#121216 48%,#0d0d10 100%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:18px 12px 40px}
 main{width:min(980px,100%);margin:auto}
@@ -17,14 +17,13 @@ h3{font-size:15px;margin:0;color:var(--gold2)}
 .sub{color:var(--muted);font-size:12px;margin-top:3px}
 .card{background:linear-gradient(145deg,rgba(35,33,39,.97),rgba(23,23,29,.97));border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #0003}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
 label{font-size:12px;color:var(--muted)}
-input{width:100%;min-width:0;background:#111116;border:1px solid #49434a;border-radius:9px;color:var(--text);padding:10px 11px;font:inherit;outline:none}
-input:focus{border-color:var(--gold);box-shadow:0 0 0 2px #d8b66b22}
+input,select{width:100%;min-width:0;background:#111116;border:1px solid #49434a;border-radius:9px;color:var(--text);padding:10px 11px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 2px #d8b66b22}
 input[type=number]{font-variant-numeric:tabular-nums}
 button{border:1px solid #78633d;background:linear-gradient(#3a3021,#29231b);color:var(--gold2);padding:10px 14px;border-radius:10px;font:600 14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer}
-button:active{transform:translateY(1px)}
+button:active{transform:translateY(1px)}button:disabled{opacity:.55;cursor:wait}
 button.secondary{border-color:#4a454b;background:#242329;color:var(--text)}
 button.danger{border-color:#764747;background:#382323;color:#f0b0b0}
 button.small{padding:7px 10px;font-size:12px}
@@ -46,8 +45,8 @@ button.small{padding:7px 10px;font-size:12px}
 .break-row span:not(:first-child){text-align:center;font-variant-numeric:tabular-nums}
 .break-row.head{color:var(--muted)}
 .equip-item{border:1px solid #403a40;background:#15151a;border-radius:12px;padding:12px;margin:9px 0}
-.equip-top{display:flex;gap:8px;align-items:center;margin-bottom:10px}
-.equip-top input{flex:1}
+.equip-top{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.equip-top input{flex:1;min-width:130px}
 .equip-table{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .equip-stat{border-top:1px solid #ffffff12;padding-top:8px;margin-top:8px}
 .equip-stat strong{display:block;color:var(--gold2);font-size:12px;margin-bottom:6px}
@@ -55,32 +54,51 @@ button.small{padding:7px 10px;font-size:12px}
 .equip-stat label{text-align:center;font-size:10px}
 .note{font-size:12px;color:var(--muted)}
 .status{font-size:12px;color:var(--green);min-height:18px;margin-top:8px}
+.inline-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.template-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 .modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
 .modal.open{display:flex}
-.modal-box{width:min(560px,100%);max-height:85vh;overflow:auto;background:#1c1b21;border:1px solid #61513a;border-radius:16px;padding:16px;box-shadow:0 20px 70px #0009}
+.modal-box{width:min(620px,100%);max-height:88vh;overflow:auto;background:#1c1b21;border:1px solid #61513a;border-radius:16px;padding:16px;box-shadow:0 20px 70px #0009}
 .saved-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff16;padding:10px 0}
 .saved-item:last-child{border:0}
 .saved-name{font-weight:650;overflow-wrap:anywhere}
 .saved-meta{font-size:11px;color:var(--muted)}
 .empty{color:var(--muted);text-align:center;padding:20px}
+.library-section{border:1px solid #ffffff16;border-radius:12px;padding:12px;margin:12px 0}
+.library-section h3{margin-bottom:8px}
 @media(max-width:600px){
  body{padding:12px 9px 30px}.card{padding:13px;border-radius:13px}
- .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
  .stat-head,.stat-row{grid-template-columns:72px repeat(4,minmax(0,1fr));gap:4px}
  .stat-head{font-size:9px}.stat-name{font-size:12px}.pct input{font-size:12px;padding:8px 2px}
  .result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .equip-table{grid-template-columns:repeat(2,minmax(0,1fr))}
  .break-row{grid-template-columns:80px repeat(4,minmax(0,1fr));gap:3px;font-size:10px}
  header{align-items:flex-start;flex-direction:column}
+ .section-head{align-items:flex-start;flex-direction:column}
+ .equip-top button{flex:1}
 }
 </style>
 </head>
 <body>
 <main>
 <header>
- <div><h1>Калькулятор ТРПГ</h1><div class="sub">Характеристики персонажа · автоматический расчёт</div></div>
+ <div><h1>Калькулятор ТРПГ</h1><div class="sub">Характеристики персонажа · библиотека снаряжения · шаблоны расы и профессии</div></div>
  <div class="actions"><button id="newBtn" class="secondary">Новый</button><button id="savedBtn">Персонажи</button></div>
 </header>
+
+<section class="card" id="githubCard">
+ <div class="section-head">
+  <div><h2 style="margin:0">Общее хранилище GitHub</h2><div class="note">Подключи репозиторий один раз на этом устройстве. Кнопка «Сохранить в GitHub» отправляет туда персонажей и всю библиотеку.</div></div>
+  <span class="note" id="githubConnectionState">Не подключено</span>
+ </div>
+ <div class="grid">
+  <div class="field"><label for="githubToken">GitHub-токен (Fine-grained, Contents: Read and write)</label><input id="githubToken" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+  <div class="field" style="justify-content:end"><button id="githubConnectBtn" class="secondary">Подключить / загрузить</button></div>
+ </div>
+ <div class="actions" style="margin-top:10px"><button id="githubSaveBtn">Сохранить в GitHub</button></div>
+ <div class="note" style="margin-top:9px">Важно: если все игроки используют один общий токен, каждый из них сможет изменять общую базу. Не вставляй токен в исходный HTML-код — вводи его в это поле. Токен хранится только в браузере этого устройства.</div>
+</section>
+
 
 <section class="card">
  <h2>Персонаж</h2>
@@ -92,19 +110,28 @@ button.small{padding:7px 10px;font-size:12px}
 </section>
 
 <section class="card">
- <h2>Раса и класс</h2>
+ <h2>Раса и профессия</h2>
  <div class="grid">
   <div class="field"><label for="raceName">Раса</label><input id="raceName" type="text" placeholder="Человек"></div>
-  <div class="field"><label for="className">Класс</label><input id="className" type="text" placeholder="Класс"></div>
+  <div class="field"><label for="className">Профессия / класс</label><input id="className" type="text" placeholder="Воин, маг..."></div>
  </div>
- <div style="margin-top:15px" class="stat-head"><span>Характеристика</span><span>База</span><span>Раса %</span><span>Класс %</span><span>Итого %</span></div>
+ <div class="template-actions">
+  <button id="saveRaceTemplateBtn" class="small secondary">＋ Сохранить шаблон расы</button>
+  <button id="saveClassTemplateBtn" class="small secondary">＋ Сохранить шаблон профессии</button>
+ </div>
+ <div class="grid" style="margin-top:12px">
+  <div class="field"><label for="raceTemplateSelect">Применить сохранённую расу</label><select id="raceTemplateSelect"><option value="">Выбрать шаблон...</option></select></div>
+  <div class="field"><label for="classTemplateSelect">Применить сохранённую профессию</label><select id="classTemplateSelect"><option value="">Выбрать шаблон...</option></select></div>
+ </div>
+ <div style="margin-top:15px" class="stat-head"><span>Характеристика</span><span>База</span><span>Раса %</span><span>Профессия %</span><span>Итого %</span></div>
  <div id="pctRows"></div>
- <div class="note" style="margin-top:8px">Итоговый процент = процент расы + процент класса − 100. Для человека и обычного класса указывай 100%.</div>
+ <div class="note" style="margin-top:8px">Итоговый процент = процент расы + процент профессии − 100. Шаблон сохраняет название и четыре процентных значения.</div>
 </section>
 
 <section class="card">
- <div class="section-head"><h2 style="margin:0">Снаряжение</h2><button id="addEquipBtn" class="small">＋ Добавить предмет</button></div>
- <div class="note">Для каждого предмета можно указать плоский бонус (+) и процентный бонус (%) к любой характеристике.</div>
+ <div class="section-head"><div><h2 style="margin:0">Снаряжение персонажа</h2><div class="note">Добавляй предметы вручную или бери готовые из своей библиотеки.</div></div>
+  <div class="actions"><button id="addEquipBtn" class="small">＋ Новый предмет</button><button id="openLibraryBtn" class="small secondary">Библиотека предметов</button></div>
+ </div>
  <div id="equipmentList"></div>
 </section>
 
@@ -115,7 +142,7 @@ button.small{padding:7px 10px;font-size:12px}
   <div class="break-row head"><span>Этап</span><span>HP</span><span>Атака</span><span>Магия</span><span>Ловк.</span></div>
   <div id="breakdownRows"></div>
  </div>
- <div class="note" style="margin-top:9px">Формула: (база после расы/класса + сумма Flat) × (1 + сумма % / 100). Финальные значения округляются вверх.</div>
+ <div class="note" style="margin-top:9px">Формула: (база после расы/профессии + сумма Flat) × (1 + сумма % / 100). Финальные значения округляются вверх.</div>
 </section>
 <div class="status" id="status" aria-live="polite"></div>
 </main>
@@ -128,248 +155,314 @@ button.small{padding:7px 10px;font-size:12px}
  </div>
 </div>
 
+<div class="modal" id="libraryModal" role="dialog" aria-modal="true" aria-label="Библиотека шаблонов">
+ <div class="modal-box">
+  <div class="section-head"><div><h2 style="margin:0">Моя библиотека</h2><div class="note">Предметы, расы и профессии хранятся отдельно от персонажей.</div></div><button id="closeLibraryBtn" class="secondary small">Закрыть</button></div>
+  <div class="library-section"><h3>Снаряжение</h3><div id="equipmentLibraryList"></div></div>
+  <div class="library-section"><h3>Шаблоны рас</h3><div id="raceLibraryList"></div></div>
+  <div class="library-section"><h3>Шаблоны профессий</h3><div id="classLibraryList"></div></div>
+ </div>
+</div>
+
 <script>
 (() => {
 'use strict';
-const KEYS={current:'trpg_current',list:'trpg_list'};
-const STATS=[
- {key:'hp',label:'HP'},
- {key:'attack',label:'Атака'},
- {key:'magic',label:'Магия'},
- {key:'agility',label:'Ловкость'}
-];
+const KEYS={
+ current:'trpg_current',list:'trpg_list',
+ equipmentLibrary:'trpg_equipment_library',
+ raceTemplates:'trpg_race_templates',
+ classTemplates:'trpg_class_templates'
+};
+const STATS=[{key:'hp',label:'HP'},{key:'attack',label:'Атака'},{key:'magic',label:'Магия'},{key:'agility',label:'Ловкость'}];
 const $=id=>document.getElementById(id);
 const num=(v,fallback=0)=>{const n=Number(v);return Number.isFinite(n)?n:fallback};
 const clone=o=>JSON.parse(JSON.stringify(o));
-const defaultState=()=>({
- name:'',level:1,raceName:'Человек',className:'',
- racePct:{hp:100,attack:100,magic:100,agility:100},
- classPct:{hp:100,attack:100,magic:100,agility:100},
- equipment:[]
-});
-let state=defaultState();
-let activeId=null;
-let saveTimer=null;
+const uid=prefix=>prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+const defaultState=()=>({name:'',level:1,raceName:'Человек',className:'',racePct:{hp:100,attack:100,magic:100,agility:100},classPct:{hp:100,attack:100,magic:100,agility:100},equipment:[]});
+
+let state=defaultState(),activeId=null,saveTimer=null;
+const GITHUB={owner:'Flav1-pov',repo:'Trpg-calc',file:'trpg-data.json',tokenKey:'trpg_github_token'};
+let githubBranch='main';
+
+function githubToken(){return localStorage.getItem(GITHUB.tokenKey)||''}
+function githubHeaders(token){
+ return {'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
+}
+function githubApi(path){return 'https://api.github.com'+path}
+function encodeBase64Utf8(text){
+ const bytes=new TextEncoder().encode(text);let binary='';
+ bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary);
+}
+function decodeBase64Utf8(text){
+ const binary=atob(String(text).replace(/\s/g,''));const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes);
+}
+async function githubRequest(url,options={}){
+ const token=githubToken();
+ if(!token)throw new Error('Сначала введи GitHub-токен.');
+ const response=await fetch(url,{...options,headers:{...githubHeaders(token),...(options.headers||{})}});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok){
+  const detail=data.message||('HTTP '+response.status);
+  if(response.status===401||response.status===403)throw new Error('GitHub отклонил токен или у него нет прав Contents: Read and write. '+detail);
+  if(response.status===404)throw new Error('Репозиторий или файл не найден. Проверь доступ к Flav1-pov/Trpg-calc. '+detail);
+  throw new Error(detail);
+ }
+ return data;
+}
+function setGithubState(message,error=false){
+ $('githubConnectionState').textContent=message;
+ $('githubConnectionState').style.color=error?'var(--red)':'var(--green)';
+}
+function collectRemoteData(){
+ syncSimpleFields();
+ return {
+  version:1,updatedAt:new Date().toISOString(),
+  current:clone(state),
+  characters:getSavedList(),
+  equipmentLibrary:getEquipmentLibrary(),
+  raceTemplates:getTemplates(KEYS.raceTemplates,'race'),
+  classTemplates:getTemplates(KEYS.classTemplates,'class')
+ };
+}
+function applyRemoteData(data){
+ if(!data||typeof data!=='object')throw new Error('Файл GitHub содержит некорректные данные.');
+ if(data.current)state=normalizeState(data.current);
+ if(Array.isArray(data.characters))writeSavedList(data.characters.map((x,i)=>({id:String(x.id||'remote-'+i),name:String(x.name||x.state?.name||'Без имени'),state:normalizeState(x.state||x)})));
+ if(Array.isArray(data.equipmentLibrary))writeJSON(KEYS.equipmentLibrary,data.equipmentLibrary.map(normalizeLibraryItem));
+ if(Array.isArray(data.raceTemplates))writeJSON(KEYS.raceTemplates,data.raceTemplates.map(x=>normalizeTemplate(x,'race')));
+ if(Array.isArray(data.classTemplates))writeJSON(KEYS.classTemplates,data.classTemplates.map(x=>normalizeTemplate(x,'class')));
+ activeId=null;persistCurrent();fillForm();renderSavedList();renderLibrary();
+}
+async function loadFromGitHub(){
+ setGithubState('Загрузка…');
+ const repo=await githubRequest(githubApi('/repos/'+GITHUB.owner+'/'+GITHUB.repo));
+ githubBranch=repo.default_branch||'main';
+ const url=githubApi('/repos/'+GITHUB.owner+'/'+GITHUB.repo+'/contents/'+GITHUB.file+'?ref='+encodeURIComponent(githubBranch));
+ const response=await fetch(url,{headers:githubHeaders(githubToken())});
+ if(response.status===404){
+  setGithubState('Подключено · база пока пуста');
+  setStatus('GitHub подключён. Создай данные и нажми «Сохранить в GitHub».');
+  return;
+ }
+ const file=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(file.message||('Не удалось прочитать файл: HTTP '+response.status));
+ const data=JSON.parse(decodeBase64Utf8(file.content||''));
+ applyRemoteData(data);
+ setGithubState('Подключено · загружено');
+ setStatus('Данные успешно загружены из GitHub.');
+}
+async function saveToGitHub(){
+ const token=githubToken();if(!token){setStatus('Сначала введи GitHub-токен и нажми «Подключить / загрузить».',true);return}
+ const btn=$('githubSaveBtn');btn.disabled=true;btn.textContent='Сохранение…';
+ try{
+  // Сохраняем текущего персонажа в локальный список, затем отправляем всю общую базу.
+  saveCharacter();
+  const repo=await githubRequest(githubApi('/repos/'+GITHUB.owner+'/'+GITHUB.repo));
+  githubBranch=repo.default_branch||githubBranch||'main';
+  const base=githubApi('/repos/'+GITHUB.owner+'/'+GITHUB.repo+'/contents/'+GITHUB.file);
+  let sha=null;
+  const existing=await fetch(base+'?ref='+encodeURIComponent(githubBranch),{headers:githubHeaders(token)});
+  if(existing.ok){const old=await existing.json();sha=old.sha}
+  else if(existing.status!==404){const err=await existing.json().catch(()=>({}));throw new Error(err.message||'Не удалось проверить предыдущую версию файла.')}
+  const payload=collectRemoteData();
+  const body={message:'Обновление данных калькулятора ТРПГ',content:encodeBase64Utf8(JSON.stringify(payload,null,2)),branch:githubBranch};
+  if(sha)body.sha=sha;
+  await githubRequest(base,{method:'PUT',body:JSON.stringify(body)});
+  setGithubState('Подключено · сохранено');
+  setStatus('Готово! Персонаж, расы, профессии и снаряжение сохранены в GitHub.');
+ }catch(e){
+  setGithubState('Ошибка сохранения',true);
+  setStatus('Не удалось сохранить в GitHub: '+e.message,true);
+ }finally{btn.disabled=false;btn.textContent='Сохранить в GitHub'}
+}
+
 
 function readJSON(key,fallback){
  try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw)}
  catch(e){console.warn('Не удалось прочитать',key,e);return fallback}
 }
+function writeJSON(key,value){localStorage.setItem(key,JSON.stringify(value))}
 function normalizePct(source,defaultValue=100){
- const out={};
- STATS.forEach(s=>out[s.key]=num(source?.[s.key] ?? source?.[s.label],defaultValue));
- return out;
+ const out={};STATS.forEach(s=>out[s.key]=num(source?.[s.key]??source?.[s.label],defaultValue));return out;
 }
 function normalizeEquipmentItem(item={}){
- const flatSource=item.flat||item.flatBonus||item.bonusFlat||{};
- const pctSource=item.pct||item.percent||item.percentBonus||item.bonusPct||{};
+ const flatSource=item.flat||item.flatBonus||item.bonusFlat||{},pctSource=item.pct||item.percent||item.percentBonus||item.bonusPct||{};
  const out={name:String(item.name??item.title??'Предмет'),flat:{},pct:{}};
- STATS.forEach(s=>{
-  const k=s.key;
-  out.flat[k]=num(item[k+'Flat'] ?? item[k+'_flat'] ?? flatSource[k] ?? flatSource[s.label],0);
-  out.pct[k]=num(item[k+'Pct'] ?? item[k+'_pct'] ?? pctSource[k] ?? pctSource[s.label],0);
- });
+ STATS.forEach(s=>{const k=s.key;out.flat[k]=num(item[k+'Flat']??item[k+'_flat']??flatSource[k]??flatSource[s.label],0);out.pct[k]=num(item[k+'Pct']??item[k+'_pct']??pctSource[k]??pctSource[s.label],0)});
  return out;
 }
 function normalizeState(raw){
  if(!raw||typeof raw!=='object')return defaultState();
- const base=defaultState();
- const race=raw.racePct||raw.racePercent||raw.race?.pct||{};
- const klass=raw.classPct||raw.classPercent||raw.class?.pct||{};
- const eq=raw.equipment||raw.equip||raw.items||[];
- return {
-  name:String(raw.name??raw.charName??''),
-  level:Math.max(1,Math.floor(num(raw.level,1))),
-  raceName:String(raw.raceName??raw.race?.name??(typeof raw.race==='string'?raw.race:'Человек')),
-  className:String(raw.className??raw.class?.name??(typeof raw.class==='string'?raw.class:'')),
-  racePct:normalizePct(race,100),
-  classPct:normalizePct(klass,100),
-  equipment:Array.isArray(eq)?eq.map(normalizeEquipmentItem):[]
- };
+ const race=raw.racePct||raw.racePercent||raw.race?.pct||{},klass=raw.classPct||raw.classPercent||raw.class?.pct||{},eq=raw.equipment||raw.equip||raw.items||[];
+ return {name:String(raw.name??raw.charName??''),level:Math.max(1,Math.floor(num(raw.level,1))),
+ raceName:String(raw.raceName??raw.race?.name??(typeof raw.race==='string'?raw.race:'Человек')),
+ className:String(raw.className??raw.class?.name??(typeof raw.class==='string'?raw.class:'')),
+ racePct:normalizePct(race),classPct:normalizePct(klass),equipment:Array.isArray(eq)?eq.map(normalizeEquipmentItem):[]};
 }
-function baseStats(level){
- const lv=Math.max(1,Math.floor(num(level,1)));
- return {hp:25+(lv-1)*30,attack:8+(lv-1)*4,magic:8+(lv-1)*4,agility:6+(lv-1)*4};
-}
+function normalizeLibraryItem(x){return {id:String(x.id||uid('item')),item:normalizeEquipmentItem(x.item||x)}}
+function normalizeTemplate(x,type){return {id:String(x.id||uid(type)),name:String(x.name||x.templateName||'Без названия'),pct:normalizePct(x.pct||x[type+'Pct']||{})}}
+function getEquipmentLibrary(){const a=readJSON(KEYS.equipmentLibrary,[]);return Array.isArray(a)?a.map(normalizeLibraryItem):[]}
+function getTemplates(key,type){const a=readJSON(key,[]);return Array.isArray(a)?a.map(x=>normalizeTemplate(x,type)):[]}
+function baseStats(level){const lv=Math.max(1,Math.floor(num(level,1)));return {hp:25+(lv-1)*30,attack:8+(lv-1)*4,magic:8+(lv-1)*4,agility:6+(lv-1)*4}}
 function calculate(s){
  const base=baseStats(s.level),afterRaceClass={},flatSum={},pctSum={},afterFlat={},final={};
- STATS.forEach(st=>{
-  const k=st.key;
-  const totalPct=num(s.racePct[k],100)+num(s.classPct[k],100)-100;
-  afterRaceClass[k]=base[k]*totalPct/100;
-  flatSum[k]=0;pctSum[k]=0;
-  s.equipment.forEach(item=>{
-   flatSum[k]+=num(item.flat?.[k],0);
-   pctSum[k]+=num(item.pct?.[k],0);
-  });
-  afterFlat[k]=afterRaceClass[k]+flatSum[k];
-  final[k]=Math.ceil(afterFlat[k]*(1+pctSum[k]/100)-1e-9);
+ STATS.forEach(st=>{const k=st.key,totalPct=num(s.racePct[k],100)+num(s.classPct[k],100)-100;afterRaceClass[k]=base[k]*totalPct/100;flatSum[k]=0;pctSum[k]=0;
+  s.equipment.forEach(item=>{flatSum[k]+=num(item.flat?.[k],0);pctSum[k]+=num(item.pct?.[k],0)});
+  afterFlat[k]=afterRaceClass[k]+flatSum[k];final[k]=Math.ceil(afterFlat[k]*(1+pctSum[k]/100)-1e-9);
  });
  return {base,afterRaceClass,flatSum,pctSum,afterFlat,final};
 }
 function fmt(v){return Number.isInteger(v)?String(v):String(Math.round(v*100)/100)}
 function esc(str){return String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setStatus(message,error=false){$('status').textContent=message;$('status').style.color=error?'var(--red)':'var(--green)'}
+function persistCurrent(){try{writeJSON(KEYS.current,state)}catch(e){setStatus('Не удалось сохранить черновик в браузере.',true)}}
+function scheduleDraftSave(){clearTimeout(saveTimer);saveTimer=setTimeout(persistCurrent,180)}
+function syncSimpleFields(){state.name=$('charName').value;state.level=Math.max(1,Math.floor(num($('level').value,1)));state.raceName=$('raceName').value;state.className=$('className').value;if($('level').value!==String(state.level))$('level').value=state.level}
 
 function renderPctRows(){
- $('pctRows').innerHTML=STATS.map(st=>{
-  const k=st.key;
-  return `<div class="stat-row">
-   <div class="stat-name">${st.label}</div>
-   <div class="pct" data-base="${k}">—</div>
-   <div class="pct"><input type="number" step="any" data-kind="racePct" data-stat="${k}" aria-label="${st.label}: раса %" /></div>
-   <div class="pct"><input type="number" step="any" data-kind="classPct" data-stat="${k}" aria-label="${st.label}: класс %" /></div>
-   <div class="pct" id="combined-${k}">100%</div>
-  </div>`;
- }).join('');
+ $('pctRows').innerHTML=STATS.map(st=>`<div class="stat-row"><div class="stat-name">${st.label}</div><div class="pct" data-base="${st.key}">—</div><div class="pct"><input type="number" step="any" data-kind="racePct" data-stat="${st.key}" aria-label="${st.label}: раса %"></div><div class="pct"><input type="number" step="any" data-kind="classPct" data-stat="${st.key}" aria-label="${st.label}: профессия %"></div><div class="pct" id="combined-${st.key}">100%</div></div>`).join('');
 }
 function renderEquipment(){
  $('equipmentList').innerHTML=state.equipment.length?state.equipment.map((item,i)=>`
-  <div class="equip-item" data-equip-index="${i}">
-   <div class="equip-top"><input type="text" data-equip-name="${i}" value="${esc(item.name)}" aria-label="Название предмета"><button class="danger small" data-remove-equip="${i}">Удалить</button></div>
-   <div class="equip-table">${STATS.map(st=>`<div class="equip-stat"><strong>${st.label}</strong><div class="two">
-    <div><label>Flat (+)</label><input type="number" step="any" data-equip="${i}" data-stat="${st.key}" data-bonus="flat" value="${fmt(item.flat[st.key])}"></div>
-    <div><label>Процент (%)</label><input type="number" step="any" data-equip="${i}" data-stat="${st.key}" data-bonus="pct" value="${fmt(item.pct[st.key])}"></div>
-   </div></div>`).join('')}</div>
-  </div>`).join(''):'<div class="empty">Снаряжение пока не добавлено.</div>';
+ <div class="equip-item">
+  <div class="equip-top"><input type="text" data-equip-name="${i}" value="${esc(item.name)}" aria-label="Название предмета"><button class="small secondary" data-save-item="${i}">В библиотеку</button><button class="danger small" data-remove-equip="${i}">Удалить</button></div>
+  <div class="equip-table">${STATS.map(st=>`<div class="equip-stat"><strong>${st.label}</strong><div class="two"><div><label>Flat (+)</label><input type="number" step="any" data-equip="${i}" data-stat="${st.key}" data-bonus="flat" value="${fmt(item.flat[st.key])}"></div><div><label>Процент (%)</label><input type="number" step="any" data-equip="${i}" data-stat="${st.key}" data-bonus="pct" value="${fmt(item.pct[st.key])}"></div></div></div>`).join('')}</div>
+ </div>`).join(''):'<div class="empty">Снаряжение пока не добавлено.</div>';
 }
 function renderResults(){
  const c=calculate(state);
- STATS.forEach(st=>{
-  const k=st.key;
-  const baseEl=document.querySelector(`[data-base="${k}"]`);
-  if(baseEl)baseEl.textContent=fmt(c.base[k]);
-  $('combined-'+k).textContent=fmt(num(state.racePct[k])+num(state.classPct[k])-100)+'%';
- });
+ STATS.forEach(st=>{$(`[data-base="${st.key}"]`).textContent=fmt(c.base[st.key]);$('combined-'+st.key).textContent=fmt(num(state.racePct[st.key])+num(state.classPct[st.key])-100)+'%'});
  $('resultGrid').innerHTML=STATS.map(st=>`<div class="result"><div class="name">${st.label}</div><div class="value">${fmt(c.final[st.key])}</div></div>`).join('');
- const rows=[
-  ['Базовая',c.base],
-  ['После расы и класса',c.afterRaceClass],
-  ['После Flat',c.afterFlat],
-  ['Сумма % предметов',c.pctSum],
-  ['Итог',c.final]
- ];
+ const rows=[['Базовая',c.base],['После расы и профессии',c.afterRaceClass],['После Flat',c.afterFlat],['Сумма % предметов',c.pctSum],['Итог',c.final]];
  $('breakdownRows').innerHTML=rows.map(([label,values])=>`<div class="break-row"><span>${label}</span>${STATS.map(st=>`<span>${fmt(values[st.key])}${label==='Сумма % предметов'?'%':''}</span>`).join('')}</div>`).join('');
 }
 function fillForm(){
- $('charName').value=state.name;
- $('level').value=state.level;
- $('raceName').value=state.raceName;
- $('className').value=state.className;
+ $('charName').value=state.name;$('level').value=state.level;$('raceName').value=state.raceName;$('className').value=state.className;
  document.querySelectorAll('[data-kind]').forEach(input=>input.value=fmt(state[input.dataset.kind][input.dataset.stat]));
- renderEquipment();renderResults();
+ renderEquipment();renderResults();renderTemplateSelects();
 }
-function setStatus(message,error=false){
- $('status').textContent=message;
- $('status').style.color=error?'var(--red)':'var(--green)';
-}
-function persistCurrent(show=false){
- try{
-  localStorage.setItem(KEYS.current,JSON.stringify(state));
-  if(show)setStatus('Черновик сохранён автоматически.');
- }catch(e){setStatus('Не удалось сохранить: память браузера недоступна.',true)}
-}
-function scheduleDraftSave(){
- clearTimeout(saveTimer);
- saveTimer=setTimeout(()=>persistCurrent(false),180);
-}
-function syncSimpleFields(){
- state.name=$('charName').value;
- state.level=Math.max(1,Math.floor(num($('level').value,1)));
- state.raceName=$('raceName').value;
- state.className=$('className').value;
- if($('level').value!==String(state.level))$('level').value=state.level;
-}
-function refresh(){
- renderResults();
- scheduleDraftSave();
-}
-function newCharacter(){
- state=defaultState();activeId=null;fillForm();persistCurrent();setStatus('Создан новый персонаж.');
-}
+function refresh(){renderResults();scheduleDraftSave()}
+function newCharacter(){state=defaultState();activeId=null;fillForm();persistCurrent();setStatus('Создан новый персонаж.')}
+
 function getSavedList(){
  const raw=readJSON(KEYS.list,[]);
- if(Array.isArray(raw))return raw.map((entry,i)=>({
-  id:entry.id??('legacy-'+i+'-'+String(entry.name??'')),
-  name:String(entry.name??entry.state?.name??'Без имени'),
-  state:normalizeState(entry.state??entry)
- }));
- if(raw&&typeof raw==='object')return Object.entries(raw).map(([id,entry])=>({id,name:String(entry.name??entry.state?.name??'Без имени'),state:normalizeState(entry.state??entry)}));
+ if(Array.isArray(raw))return raw.map((entry,i)=>({id:String(entry.id??'legacy-'+i+'-'+String(entry.name??'')),name:String(entry.name??entry.state?.name??'Без имени'),state:normalizeState(entry.state??entry)}));
+ if(raw&&typeof raw==='object')return Object.entries(raw).map(([id,e])=>({id,name:String(e.name??e.state?.name??'Без имени'),state:normalizeState(e.state??e)}));
  return [];
 }
-function writeSavedList(list){
- localStorage.setItem(KEYS.list,JSON.stringify(list.map(x=>({id:x.id,name:x.name,state:x.state}))));
-}
+function writeSavedList(list){writeJSON(KEYS.list,list.map(x=>({id:x.id,name:x.name,state:x.state})))}
 function saveCharacter(){
- syncSimpleFields();
- const name=state.name.trim()||'Без имени';
- try{
-  const list=getSavedList();
-  let existing=list.find(x=>x.id===activeId);
-  if(!existing&&activeId===null)existing=list.find(x=>x.name===name&&x._current);
-  const id=existing?.id??('char-'+Date.now()+'-'+Math.random().toString(36).slice(2,7));
-  const next=list.filter(x=>x.id!==id);
-  next.push({id,name,state:clone(state)});
-  writeSavedList(next);activeId=id;persistCurrent();renderSavedList();
-  setStatus('Персонаж сохранён.');
- }catch(e){setStatus('Ошибка сохранения персонажа. Проверьте свободное место в браузере.',true)}
+ syncSimpleFields();const name=state.name.trim()||'Без имени';
+ try{const list=getSavedList(),id=activeId||uid('char'),next=list.filter(x=>x.id!==id);next.push({id,name,state:clone(state)});writeSavedList(next);activeId=id;renderSavedList();setStatus('Персонаж сохранён.')}
+ catch(e){setStatus('Ошибка сохранения персонажа. Проверьте память браузера.',true)}
 }
 function renderSavedList(){
  const list=getSavedList();
- $('savedList').innerHTML=list.length?list.map(item=>`
-  <div class="saved-item"><div style="min-width:0"><div class="saved-name">${esc(item.name)}</div><div class="saved-meta">Уровень ${item.state.level}</div></div>
-   <div class="actions"><button class="small" data-load="${esc(item.id)}">Загрузить</button><button class="danger small" data-delete="${esc(item.id)}">×</button></div>
-  </div>`).join(''):'<div class="empty">Сохранённых персонажей пока нет.</div>';
+ $('savedList').innerHTML=list.length?list.map(item=>`<div class="saved-item"><div style="min-width:0"><div class="saved-name">${esc(item.name)}</div><div class="saved-meta">Уровень ${item.state.level}</div></div><div class="actions"><button class="small" data-load="${esc(item.id)}">Загрузить</button><button class="danger small" data-delete="${esc(item.id)}">×</button></div></div>`).join(''):'<div class="empty">Сохранённых персонажей пока нет.</div>';
 }
-function loadCharacter(id){
- const item=getSavedList().find(x=>x.id===id);if(!item)return;
- state=normalizeState(item.state);activeId=id;fillForm();persistCurrent();$('savedModal').classList.remove('open');setStatus('Персонаж загружен.');
+function loadCharacter(id){const item=getSavedList().find(x=>x.id===id);if(!item)return;state=normalizeState(item.state);activeId=id;fillForm();persistCurrent();$('savedModal').classList.remove('open');setStatus('Персонаж загружен.')}
+function deleteCharacter(id){try{writeSavedList(getSavedList().filter(x=>x.id!==id));if(activeId===id)activeId=null;renderSavedList();setStatus('Персонаж удалён.')}catch(e){setStatus('Не удалось удалить персонажа.',true)}}
+
+function renderTemplateSelects(){
+ const races=getTemplates(KEYS.raceTemplates,'race'),classes=getTemplates(KEYS.classTemplates,'class');
+ $('raceTemplateSelect').innerHTML='<option value="">Выбрать шаблон...</option>'+races.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+ $('classTemplateSelect').innerHTML='<option value="">Выбрать шаблон...</option>'+classes.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
 }
-function deleteCharacter(id){
- const list=getSavedList().filter(x=>x.id!==id);
- try{writeSavedList(list);if(activeId===id)activeId=null;renderSavedList();setStatus('Персонаж удалён.')}
- catch(e){setStatus('Не удалось удалить персонажа.',true)}
+function saveTemplate(type){
+ const isRace=type==='race',name=(isRace?state.raceName:state.className).trim();
+ if(!name){setStatus(isRace?'Сначала укажи название расы.':'Сначала укажи название профессии.',true);return}
+ const entered=prompt('Название шаблона:',name);if(entered===null)return;
+ const templateName=entered.trim()||name;
+ const key=isRace?KEYS.raceTemplates:KEYS.classTemplates;
+ const pct=clone(isRace?state.racePct:state.classPct);
+ try{const list=getTemplates(key,type);const existing=list.find(x=>x.name.toLowerCase()===templateName.toLowerCase());
+  if(existing){if(!confirm('Шаблон с таким названием уже есть. Перезаписать его?'))return;existing.pct=pct}
+  else list.push({id:uid(type),name:templateName,pct});
+  writeJSON(key,list);renderTemplateSelects();renderLibrary();setStatus('Шаблон '+(isRace?'расы':'профессии')+' сохранён.');
+ }catch(e){setStatus('Не удалось сохранить шаблон.',true)}
 }
+function applyTemplate(type,id){
+ const isRace=type==='race',key=isRace?KEYS.raceTemplates:KEYS.classTemplates;
+ const item=getTemplates(key,type).find(x=>x.id===id);if(!item)return;
+ if(isRace){state.raceName=item.name;state.racePct=clone(item.pct)}else{state.className=item.name;state.classPct=clone(item.pct)}
+ fillForm();scheduleDraftSave();setStatus('Шаблон применён.');
+}
+function addEquipmentFromLibrary(id){
+ const entry=getEquipmentLibrary().find(x=>x.id===id);if(!entry)return;
+ state.equipment.push(clone(entry.item));renderEquipment();renderResults();scheduleDraftSave();
+ $('libraryModal').classList.remove('open');setStatus('Предмет добавлен персонажу.');
+}
+function saveEquipmentToLibrary(index){
+ const item=state.equipment[index];if(!item)return;
+ const proposed=item.name.trim()||'Предмет';
+ const name=prompt('Название предмета в библиотеке:',proposed);if(name===null)return;
+ const saved={...clone(item),name:name.trim()||proposed};
+ try{const list=getEquipmentLibrary();const duplicate=list.find(x=>x.item.name.toLowerCase()===saved.name.toLowerCase());
+  if(duplicate){if(!confirm('Предмет с таким названием уже есть. Перезаписать его?'))return;duplicate.item=saved}
+  else list.push({id:uid('item'),item:saved});
+  writeJSON(KEYS.equipmentLibrary,list);renderLibrary();setStatus('Предмет добавлен в библиотеку.');
+ }catch(e){setStatus('Не удалось сохранить предмет в библиотеку.',true)}
+}
+function renderLibrary(){
+ const items=getEquipmentLibrary(),races=getTemplates(KEYS.raceTemplates,'race'),classes=getTemplates(KEYS.classTemplates,'class');
+ $('equipmentLibraryList').innerHTML=items.length?items.map(x=>`<div class="saved-item"><div style="min-width:0"><div class="saved-name">${esc(x.item.name)}</div><div class="saved-meta">${STATS.map(s=>`${s.label}: ${fmt(x.item.flat[s.key])} / ${fmt(x.item.pct[s.key])}%`).join(' · ')}</div></div><div class="actions"><button class="small" data-use-item="${esc(x.id)}">Добавить</button><button class="danger small" data-delete-item="${esc(x.id)}">×</button></div></div>`).join(''):'<div class="empty">Библиотека предметов пуста. Сохрани предмет кнопкой «В библиотеку» в его карточке.</div>';
+ renderTemplateLibrary('race',races,'raceLibraryList');renderTemplateLibrary('class',classes,'classLibraryList');
+}
+function renderTemplateLibrary(type,list,target){
+ $(target).innerHTML=list.length?list.map(x=>`<div class="saved-item"><div style="min-width:0"><div class="saved-name">${esc(x.name)}</div><div class="saved-meta">${STATS.map(s=>`${s.label}: ${fmt(x.pct[s.key])}%`).join(' · ')}</div></div><div class="actions"><button class="small" data-apply-template="${type}" data-template-id="${esc(x.id)}">Применить</button><button class="danger small" data-delete-template="${type}" data-template-id="${esc(x.id)}">×</button></div></div>`).join(''):'<div class="empty">Шаблонов пока нет.</div>';
+}
+function deleteLibraryItem(id){try{writeJSON(KEYS.equipmentLibrary,getEquipmentLibrary().filter(x=>x.id!==id));renderLibrary();setStatus('Предмет удалён из библиотеки.')}catch(e){setStatus('Не удалось удалить предмет.',true)}}
+function deleteTemplate(type,id){const key=type==='race'?KEYS.raceTemplates:KEYS.classTemplates;try{writeJSON(key,getTemplates(key,type).filter(x=>x.id!==id));renderTemplateSelects();renderLibrary();setStatus('Шаблон удалён.')}catch(e){setStatus('Не удалось удалить шаблон.',true)}}
 
 renderPctRows();
-const oldCurrent=readJSON(KEYS.current,null);
-if(oldCurrent)state=normalizeState(oldCurrent);
+const oldCurrent=readJSON(KEYS.current,null);if(oldCurrent)state=normalizeState(oldCurrent);
 fillForm();
 
 document.addEventListener('input',e=>{
  const t=e.target;
- if(t.matches('#charName,#level,#raceName,#className')){
-  syncSimpleFields();refresh();return;
- }
- if(t.matches('[data-kind]')){
-  state[t.dataset.kind][t.dataset.stat]=num(t.value,0);refresh();return;
- }
- if(t.matches('[data-equip-name]')){
-  const i=Number(t.dataset.equipName);if(state.equipment[i])state.equipment[i].name=t.value;
-  scheduleDraftSave();return;
- }
- if(t.matches('[data-equip]')){
-  const i=Number(t.dataset.equip),item=state.equipment[i];if(!item)return;
-  item[t.dataset.bonus][t.dataset.stat]=num(t.value,0);renderResults();scheduleDraftSave();
- }
+ if(t.matches('#charName,#level,#raceName,#className')){syncSimpleFields();refresh();return}
+ if(t.matches('[data-kind]')){state[t.dataset.kind][t.dataset.stat]=num(t.value,0);refresh();return}
+ if(t.matches('[data-equip-name]')){const i=Number(t.dataset.equipName);if(state.equipment[i])state.equipment[i].name=t.value;scheduleDraftSave();return}
+ if(t.matches('[data-equip]')){const item=state.equipment[Number(t.dataset.equip)];if(!item)return;item[t.dataset.bonus][t.dataset.stat]=num(t.value,0);renderResults();scheduleDraftSave()}
 });
 document.addEventListener('click',e=>{
- const remove=e.target.closest('[data-remove-equip]');
- if(remove){state.equipment.splice(Number(remove.dataset.removeEquip),1);renderEquipment();renderResults();scheduleDraftSave();return}
+ const remove=e.target.closest('[data-remove-equip]');if(remove){state.equipment.splice(Number(remove.dataset.removeEquip),1);renderEquipment();renderResults();scheduleDraftSave();return}
+ const saveItem=e.target.closest('[data-save-item]');if(saveItem){saveEquipmentToLibrary(Number(saveItem.dataset.saveItem));return}
  const load=e.target.closest('[data-load]');if(load){loadCharacter(load.dataset.load);return}
  const del=e.target.closest('[data-delete]');if(del){deleteCharacter(del.dataset.delete);return}
+ const use=e.target.closest('[data-use-item]');if(use){addEquipmentFromLibrary(use.dataset.useItem);return}
+ const delItem=e.target.closest('[data-delete-item]');if(delItem){deleteLibraryItem(delItem.dataset.deleteItem);return}
+ const apply=e.target.closest('[data-apply-template]');if(apply){applyTemplate(apply.dataset.applyTemplate,apply.dataset.templateId);return}
+ const delTemplate=e.target.closest('[data-delete-template]');if(delTemplate){deleteTemplate(delTemplate.dataset.deleteTemplate,delTemplate.dataset.templateId);return}
 });
-$('addEquipBtn').addEventListener('click',()=>{
- state.equipment.push(normalizeEquipmentItem({name:'Новый предмет'}));renderEquipment();renderResults();scheduleDraftSave();
-});
-$('newBtn').addEventListener('click',()=>{
- if(!confirm('Создать нового персонажа? Текущий черновик останется в сохранениях браузера.'))return;
- newCharacter();
-});
+$('addEquipBtn').addEventListener('click',()=>{state.equipment.push(normalizeEquipmentItem({name:'Новый предмет'}));renderEquipment();renderResults();scheduleDraftSave()});
+$('newBtn').addEventListener('click',()=>{if(confirm('Создать нового персонажа? Сохранённые персонажи и библиотека останутся на месте.'))newCharacter()});
 $('savedBtn').addEventListener('click',()=>{$('savedModal').classList.add('open');renderSavedList()});
 $('closeSavedBtn').addEventListener('click',()=>$('savedModal').classList.remove('open'));
 $('savedModal').addEventListener('click',e=>{if(e.target===$('savedModal'))$('savedModal').classList.remove('open')});
 $('saveBtn').addEventListener('click',saveCharacter);
-window.addEventListener('beforeunload',()=>persistCurrent(false));
+$('saveRaceTemplateBtn').addEventListener('click',()=>saveTemplate('race'));
+$('saveClassTemplateBtn').addEventListener('click',()=>saveTemplate('class'));
+$('raceTemplateSelect').addEventListener('change',e=>{if(e.target.value)applyTemplate('race',e.target.value);e.target.value=''});
+$('classTemplateSelect').addEventListener('change',e=>{if(e.target.value)applyTemplate('class',e.target.value);e.target.value=''});
+$('openLibraryBtn').addEventListener('click',()=>{$('libraryModal').classList.add('open');renderLibrary()});
+$('closeLibraryBtn').addEventListener('click',()=>$('libraryModal').classList.remove('open'));
+$('libraryModal').addEventListener('click',e=>{if(e.target===$('libraryModal'))$('libraryModal').classList.remove('open')});
+
+$('githubConnectBtn').addEventListener('click',async()=>{
+ const entered=$('githubToken').value.trim();
+ if(entered){localStorage.setItem(GITHUB.tokenKey,entered)}
+ if(!githubToken()){setStatus('Вставь GitHub-токен в поле выше.',true);return}
+ $('githubConnectBtn').disabled=true;$('githubConnectBtn').textContent='Подключение…';
+ try{await loadFromGitHub()}catch(e){setGithubState('Ошибка подключения',true);setStatus('Не удалось подключиться к GitHub: '+e.message,true)}
+ finally{$('githubConnectBtn').disabled=false;$('githubConnectBtn').textContent='Подключить / загрузить'}
+});
+$('githubSaveBtn').addEventListener('click',saveToGitHub);
+if(githubToken()){
+ setGithubState('Токен сохранён · проверка…');
+ loadFromGitHub().catch(e=>{setGithubState('Не удалось подключиться',true);setStatus('GitHub: '+e.message,true)});
+}
+window.addEventListener('beforeunload',persistCurrent);
 })();
 </script>
 </body>
