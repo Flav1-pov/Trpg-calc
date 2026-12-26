@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#12121a">
+<title>Калькулятор персонажа</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family:-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:#12121a; color:#e8e8f0;
+    padding:12px; padding-bottom:24px; min-height:100vh; font-size:14px;
+  }
+  h1 { font-size:18px; text-align:center; color:#ffb84d; margin-bottom:8px; }
+  .card {
+    background:#1e1e2a; border-radius:14px; padding:14px;
+    margin-bottom:10px; border:1px solid #2c2c3e;
+  }
+  .card h2 {
+    font-size:12px; color:#8a8aa8; text-transform:uppercase;
+    letter-spacing:.5px; margin-bottom:10px;
+  }
+  .row {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:6px 0; border-bottom:1px solid #26263a;
+  }
+  .row:last-child { border-bottom:none; }
+  .row label { font-size:14px; flex:1; }
+  input[type="number"], input[type="text"] {
+    padding:8px; font-size:14px; text-align:center;
+    background:#12121a; color:#fff; border:1px solid #3a3a55;
+    border-radius:8px; outline:none;
+  }
+  input[type="number"] { width:70px; }
+  input[type="text"] { width:140px; text-align:left; }
+  input:focus { border-color:#ffb84d; }
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  input[type="number"] { -moz-appearance:textfield; }
+
+  /* Base stats */
+  .base-stats {
+    display:grid; grid-template-columns:repeat(4,1fr);
+    gap:6px; margin-top:10px;
+  }
+  .base-stats div {
+    background:#12121a; border-radius:8px; padding:6px 4px;
+    text-align:center; font-size:11px; color:#8a8aa8;
+  }
+  .base-stats b { display:block; font-size:16px; color:#e8e8f0; margin-top:2px; }
+
+  /* Percent table */
+  .pct-table { width:100%; border-collapse:collapse; margin-top:8px; }
+  .pct-table th {
+    font-size:11px; color:#8a8aa8; font-weight:400;
+    padding:4px; text-align:center;
+  }
+  .pct-table td { padding:4px; text-align:center; }
+  .pct-table td:first-child {
+    text-align:left; font-size:13px; color:#c8c8d8; padding-left:0;
+  }
+  .pct-table input { width:64px; }
+
+  /* Equipment */
+  .equip-item {
+    background:#12121a; border-radius:10px;
+    padding:10px; margin-bottom:8px; border:1px solid #2c2c3e;
+  }
+  .equip-header {
+    display:flex; gap:6px; margin-bottom:8px; align-items:center;
+  }
+  .equip-header input { flex:1; width:auto; text-align:left; }
+  .equip-header button {
+    background:#3a2a2a; color:#ff6b6b; border:none;
+    width:32px; height:32px; border-radius:8px; font-size:16px;
+    cursor:pointer; flex-shrink:0;
+  }
+  .equip-stats {
+    display:grid; grid-template-columns:34px 1fr 1fr;
+    gap:4px; align-items:center;
+  }
+  .equip-stats span { font-size:12px; color:#8a8aa8; }
+  .equip-stats input { width:100%; padding:6px; font-size:13px; }
+
+  .add-btn {
+    width:100%; padding:10px; margin-top:8px;
+    background:#2a2a3e; color:#ffb84d; border:1px dashed #ffb84d55;
+    border-radius:10px; font-size:14px; cursor:pointer;
+    font-weight:500;
+  }
+  .add-btn:active { background:#3a3a4e; }
+
+  /* Result */
+  .result-card {
+    background:linear-gradient(135deg,#2a1f4a,#1e1e2a);
+    border:1px solid #ffb84d55;
+  }
+  .final-stats {
+    display:grid; grid-template-columns:repeat(2,1fr);
+    gap:8px; margin-bottom:12px;
+  }
+  .final-stat {
+    background:#12121a; border-radius:10px; padding:10px;
+    text-align:center; border:1px solid #2c2c3e;
+  }
+  .final-stat .label {
+    font-size:11px; color:#8a8aa8; text-transform:uppercase;
+  }
+  .final-stat .value {
+    font-size:26px; font-weight:700; color:#ffb84d;
+    line-height:1.1; margin-top:4px;
+  }
+  .final-stat .breakdown {
+    font-size:10px; color:#6a6a88; margin-top:4px;
+    word-break:break-word; line-height:1.3;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    display:flex; gap:6px; margin-bottom:10px;
+  }
+  .toolbar button {
+    flex:1; padding:10px; border:none; border-radius:10px;
+    font-size:13px; font-weight:600; cursor:pointer;
+  }
+  .toolbar .save { background:#ffb84d; color:#12121a; }
+  .toolbar .load { background:#2a2a3e; color:#e8e8f0; }
+  .toolbar .new  { background:#2a2a3e; color:#e8e8f0; }
+
+  /* Modal */
+  .modal-bg {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.7);
+    z-index:100; padding:20px; align-items:center; justify-content:center;
+  }
+  .modal-bg.show { display:flex; }
+  .modal {
+    background:#1e1e2a; border-radius:14px; padding:16px;
+    width:100%; max-width:400px; max-height:80vh; overflow-y:auto;
+    border:1px solid #3a3a55;
+  }
+  .modal h3 { font-size:16px; margin-bottom:12px; color:#ffb84d; }
+  .char-item {
+    display:flex; align-items:center; gap:8px;
+    background:#12121a; border-radius:10px; padding:10px;
+    margin-bottom:6px;
+  }
+  .char-item .info { flex:1; }
+  .char-item .name { font-size:14px; font-weight:600; }
+  .char-item .sub { font-size:11px; color:#8a8aa8; margin-top:2px; }
+  .char-item button {
+    background:#2a2a3e; color:#e8e8f0; border:none;
+    padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer;
+  }
+  .char-item button.del { background:#3a2a2a; color:#ff6b6b; }
+  .modal .close {
+    width:100%; padding:10px; margin-top:8px;
+    background:#2a2a3e; color:#e8e8f0; border:none;
+    border-radius:10px; font-size:14px; cursor:pointer;
+  }
+  .empty { text-align:center; color:#6a6a88; padding:20px; font-size:13px; }
+</style>
+</head>
+<body>
+
+<h1>🎲 Калькулятор персонажа</h1>
+
+<div class="toolbar">
+  <button class="save" onclick="saveCharacter()">💾 Сохранить</button>
+  <button class="load" onclick="openList()">📂 Персонажи</button>
+  <button class="new" onclick="newCharacter()">➕ Новый</button>
+</div>
+
+<div class="card">
+  <h2>Персонаж</h2>
+  <div class="row">
+    <label>Имя</label>
+    <input type="text" id="charName" placeholder="Безымянный" style="width:180px;">
+  </div>
+  <div class="row">
+    <label>Уровень</label>
+    <input type="number" id="level" min="1" value="1">
+  </div>
+  <div class="base-stats">
+    <div>HP<b id="base-hp">25</b></div>
+    <div>Атака<b id="base-atk">8</b></div>
+    <div>Магия<b id="base-mag">8</b></div>
+    <div>Ловкость<b id="base-agi">6</b></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Раса и Класс (%)</h2>
+  <div class="row">
+    <label>Раса</label>
+    <input type="text" id="raceName" placeholder="Название" style="width:180px;">
+  </div>
+  <div class="row">
+    <label>Класс</label>
+    <input type="text" id="className" placeholder="Название" style="width:180px;">
+  </div>
+  <table class="pct-table">
+    <tr>
+      <th></th>
+      <th>Раса %</th>
+      <th>Класс %</th>
+      <th>Итого %</th>
+    </tr>
+    <tr>
+      <td>HP</td>
+      <td><input type="number" id="race-hp" value="100"></td>
+      <td><input type="number" id="class-hp" value="100"></td>
+      <td><span id="total-hp" style="color:#ffb84d;">100%</span></td>
+    </tr>
+    <tr>
+      <td>Атака</td>
+      <td><input type="number" id="race-atk" value="100"></td>
+      <td><input type="number" id="class-atk" value="100"></td>
+      <td><span id="total-atk" style="color:#ffb84d;">100%</span></td>
+    </tr>
+    <tr>
+      <td>Магия</td>
+      <td><input type="number" id="race-mag" value="100"></td>
+      <td><input type="number" id="class-mag" value="100"></td>
+      <td><span id="total-mag" style="color:#ffb84d;">100%</span></td>
+    </tr>
+    <tr>
+      <td>Ловкость</td>
+      <td><input type="number" id="race-agi" value="100"></td>
+      <td><input type="number" id="class-agi" value="100"></td>
+      <td><span id="total-agi" style="color:#ffb84d;">100%</span></td>
+    </tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Снаряжение</h2>
+  <div id="equipList"></div>
+  <button class="add-btn" onclick="addEquipment()">+ Добавить предмет</button>
+</div>
+
+<div class="card result-card">
+  <h2>Итоговые характеристики</h2>
+  <div class="final-stats">
+    <div class="final-stat">
+      <div class="label">HP</div>
+      <div class="value" id="final-hp">0</div>
+      <div class="breakdown" id="break-hp"></div>
+    </div>
+    <div class="final-stat">
+      <div class="label">Атака</div>
+      <div class="value" id="final-atk">0</div>
+      <div class="breakdown" id="break-atk"></div>
+    </div>
+    <div class="final-stat">
+      <div class="label">Магия</div>
+      <div class="value" id="final-mag">0</div>
+      <div class="breakdown" id="break-mag"></div>
+    </div>
+    <div class="final-stat">
+      <div class="label">Ловкость</div>
+      <div class="value" id="final-agi">0</div>
+      <div class="breakdown" id="break-agi"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeList()">
+  <div class="modal">
+    <h3>Сохранённые персонажи</h3>
+    <div id="charList"></div>
+    <button class="close" onclick="closeList()">Закрыть</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   КОНФИГ — формулы твоей системы
+   ============================================================ */
+const CONFIG = {
+  base: (level) => ({
+    hp:  25 + (level - 1) * 30,
+    atk:  8 + (level - 1) * 4,
+    mag:  8 + (level - 1) * 4,
+    agi:  6 + (level - 1) * 4,
+  }),
+  // Раса% + Класс% − 100
+  raceClassTotal: (racePct, classPct) => racePct + classPct - 100,
+  // (значение + Σflat) * (1 + Σ%/100)
+  applyEquipment: (value, flatSum, pctSum) => (value + flatSum) * (1 + pctSum / 100),
+  // Всегда вверх
+  round: (x) => Math.ceil(x - 1e-9), // -1e-9 чтобы 26.000000001 не стал 27
+};
+
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
+let state = null;
+
+function defaultState() {
+  return {
+    name: '',
+    level: 1,
+    raceName: '',
+    className: '',
+    racePct:  { hp: 100, atk: 100, mag: 100, agi: 100 },
+    classPct: { hp: 100, atk: 100, mag: 100, agi: 100 },
+    equipment: [], // [{ name, hpFlat, hpPct, atkFlat, atkPct, ... }]
+  };
+}
+
+/* ============================================================
+   LOCAL STORAGE
+   ============================================================ */
+const LS_CURRENT = 'trpg_current';
+const LS_LIST = 'trpg_list';
+
+function saveCurrent() {
+  localStorage.setItem(LS_CURRENT, JSON.stringify(state));
+}
+function loadCurrent() {
+  try {
+    const raw = localStorage.getItem(LS_CURRENT);
+    if (raw) return Object.assign(defaultState(), JSON.parse(raw));
+  } catch (e) {}
+  return defaultState();
+}
+function getList() {
+  try { return JSON.parse(localStorage.getItem(LS_LIST)) || []; }
+  catch (e) { return []; }
+}
+function setList(list) {
+  localStorage.setItem(LS_LIST, JSON.stringify(list));
+}
+
+/* ============================================================
+   РАСЧЁТ
+   ============================================================ */
+const STATS = ['hp', 'atk', 'mag', 'agi'];
+
+function computeAll() {
+  const level = Math.max(1, parseInt(document.getElementById('level').value) || 1);
+  const base = CONFIG.base(level);
+
+  // читаем проценты расы/класса из инпутов
+  const racePct = {}, classPct = {}, totalPct = {};
+  for (const k of STATS) {
+    racePct[k]  = parseFloat(document.getElementById('race-' + k).value)  || 0;
+    classPct[k] = parseFloat(document.getElementById('class-' + k).value) || 0;
+    totalPct[k] = CONFIG.raceClassTotal(racePct[k], classPct[k]);
+  }
+
+  // после расы+класса
+  const afterRC = {};
+  for (const k of STATS) afterRC[k] = base[k] * totalPct[k] / 100;
+
+  // сумма flat и % из снаряжения
+  const flatSum = { hp:0, atk:0, mag:0, agi:0 };
+  const pctSum  = { hp:0, atk:0, mag:0, agi:0 };
+  for (const item of state.equipment) {
+    for (const k of STATS) {
+      flatSum[k] += parseFloat(item[k + 'Flat']) || 0;
+      pctSum[k]  += parseFloat(item[k + 'Pct'])  || 0;
+    }
+  }
+
+  // после снаряжения
+  const afterEquip = {};
+  const final = {};
+  for (const k of STATS) {
+    afterEquip[k] = CONFIG.applyEquipment(afterRC[k], flatSum[k], pctSum[k]);
+    final[k] = CONFIG.round(afterEquip[k]);
+  }
+
+  return { level, base, racePct, classPct, totalPct, afterRC, flatSum, pctSum, afterEquip, final };
+}
+
+/* ============================================================
+   РЕНДЕР РЕЗУЛЬТАТА
+   ============================================================ */
+function renderResult() {
+  const r = computeAll();
+
+  // base stats
+  document.getElementById('base-hp').textContent  = r.base.hp;
+  document.getElementById('base-atk').textContent = r.base.atk;
+  document.getElementById('base-mag').textContent = r.base.mag;
+  document.getElementById('base-agi').textContent = r.base.agi;
+
+  // total %
+  for (const k of STATS) {
+    document.getElementById('total-' + k).textContent = r.totalPct[k] + '%';
+  }
+
+  // final + breakdown
+  for (const k of STATS) {
+    document.getElementById('final-' + k).textContent = r.final[k];
+    const f = r.flatSum[k], p = r.pctSum[k];
+    const parts = [];
+    parts.push(`база ${r.base[k]}`);
+    parts.push(`Р/К ${r.totalPct[k]}% → ${fmt(r.afterRC[k])}`);
+    if (f || p) parts.push(`гир: ${f>=0?'+':''}${f}${p?`, ${p>=0?'+':''}${p}%`:''}`);
+    parts.push(`→ ${fmt(r.afterEquip[k])}`);
+    document.getElementById('break-' + k).textContent = parts.join(' · ');
+  }
+}
+
+function fmt(x) {
+  if (Math.abs(x - Math.round(x)) < 1e-6) return Math.round(x);
+  return Math.round(x * 100) / 100;
+}
+
+/* ============================================================
+   СНАРЯЖЕНИЕ — рендер и события
+   ============================================================ */
+function renderEquipment() {
+  const list = document.getElementById('equipList');
+  list.innerHTML = '';
+  if (state.equipment.length === 0) {
+    list.innerHTML = '<div style="color:#6a6a88;font-size:12px;text-align:center;padding:8px;">Нет предметов</div>';
+    return;
+  }
+  state.equipment.forEach((item, idx) => {
+    const div = document.createElement('div');
+    div.className = 'equip-item';
+    div.innerHTML = `
+      <div class="equip-header">
+        <input type="text" placeholder="Название предмета" value="${escapeHtml(item.name || '')}"
+               oninput="updateEquip(${idx}, 'name', this.value)">
+        <button onclick="removeEquip(${idx})">✕</button>
+      </div>
+      <div class="equip-stats">
+        ${statRow(idx, 'hp', 'HP')}
+        ${statRow(idx, 'atk', 'Атака')}
+        ${statRow(idx, 'mag', 'Магия')}
+        ${statRow(idx, 'agi', 'Ловкость')}
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function statRow(idx, key, label) {
+  const item = state.equipment[idx] || {};
+  return `
+    <span>${label}</span>
+    <input type="number" placeholder="+flat" value="${item[key + 'Flat'] || ''}"
+           oninput="updateEquip(${idx}, '${key}Flat', this.value)">
+    <input type="number" placeholder="+%" value="${item[key + 'Pct'] || ''}"
+           oninput="updateEquip(${idx}, '${key}Pct', this.value)">
+  `;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function updateEquip(idx, field, value) {
+  if (field === 'name') {
+    state.equipment[idx].name = value;
+  } else {
+    state.equipment[idx][field] = value === '' ? '' : parseFloat(value);
+  }
+  saveCurrent();
+  renderResult();
+}
+
+function addEquipment() {
+  state.equipment.push({
+    name: '',
+    hpFlat: '', hpPct: '',
+    atkFlat: '', atkPct: '',
+    magFlat: '', magPct: '',
+    agiFlat: '', agiPct: '',
+  });
+  saveCurrent();
+  renderEquipment();
+  renderResult();
+}
+
+function removeEquip(idx) {
+  state.equipment.splice(idx, 1);
+  saveCurrent();
+  renderEquipment();
+  renderResult();
+}
+
+/* ============================================================
+   ЧТЕНИЕ ФОРМЫ В STATE
+   ============================================================ */
+function readFormToState() {
+  state.name = document.getElementById('charName').value;
+  state.level = Math.max(1, parseInt(document.getElementById('level').value) || 1);
+  state.raceName = document.getElementById('raceName').value;
+  state.className = document.getElementById('className').value;
+  for (const k of STATS) {
+    state.racePct[k]  = parseFloat(document.getElementById('race-' + k).value)  || 0;
+    state.classPct[k] = parseFloat(document.getElementById('class-' + k).value) || 0;
+  }
+}
+
+function writeStateToForm() {
+  document.getElementById('charName').value = state.name || '';
+  document.getElementById('level').value = state.level;
+  document.getElementById('raceName').value = state.raceName || '';
+  document.getElementById('className').value = state.className || '';
+  for (const k of STATS) {
+    document.getElementById('race-' + k).value  = state.racePct[k];
+    document.getElementById('class-' + k).value = state.classPct[k];
+  }
+  renderEquipment();
+  renderResult();
+}
+
+/* ============================================================
+   СОХРАНЕНИЕ / СПИСОК
+   ============================================================ */
+function saveCharacter() {
+  readFormToState();
+  if (!state.name.trim()) {
+    const name = prompt('Введите имя персонажа:', 'Персонаж ' + new Date().toLocaleDateString('ru'));
+    if (!name) return;
+    state.name = name;
+    document.getElementById('charName').value = name;
+  }
+  const list = getList();
+  const existingIdx = list.findIndex(c => c.name === state.name.trim());
+  const snapshot = JSON.parse(JSON.stringify(state));
+  if (existingIdx >= 0) {
+    if (!confirm(`Персонаж "${state.name}" уже существует. Перезаписать?`)) return;
+    list[existingIdx].state = snapshot;
+  } else {
+    list.push({ name: state.name.trim(), state: snapshot });
+  }
+  setList(list);
+  saveCurrent();
+  alert(`Сохранено: ${state.name}`);
+}
+
+function openList() {
+  const list = getList();
+  const container = document.getElementById('charList');
+  if (list.length === 0) {
+    container.innerHTML = '<div class="empty">Пока нет сохранённых персонажей</div>';
+  } else {
+    container.innerHTML = list.map((c, i) => {
+      const s = c.state;
+      const r = computeAllFromState(s);
+      return `
+        <div class="char-item">
+          <div class="info">
+            <div class="name">${escapeHtml(c.name)}</div>
+            <div class="sub">Ур. ${s.level} · HP ${r.final.hp} · Атк ${r.final.atk} · Маг ${r.final.mag} · Лов ${r.final.agi}</div>
+          </div>
+          <button onclick="loadCharacter(${i})">Открыть</button>
+          <button class="del" onclick="deleteCharacter(${i})">✕</button>
+        </div>
+      `;
+    }).join('');
+  }
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeList() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+function loadCharacter(idx) {
+  const list = getList();
+  if (!list[idx]) return;
+  state = Object.assign(defaultState(), list[idx].state);
+  writeStateToForm();
+  saveCurrent();
+  closeList();
+}
+
+function deleteCharacter(idx) {
+  if (!confirm('Удалить персонажа?')) return;
+  const list = getList();
+  list.splice(idx, 1);
+  setList(list);
+  openList();
+}
+
+function newCharacter() {
+  if (!confirm('Создать нового персонажа? Текущий будет потерян (если не сохранён).')) return;
+  state = defaultState();
+  writeStateToForm();
+  saveCurrent();
+}
+
+/* ============================================================
+   УТИЛИТА: расчёт из произвольного state (для списка)
+   ============================================================ */
+function computeAllFromState(s) {
+  const base = CONFIG.base(s.level);
+  const totalPct = {}, afterRC = {};
+  for (const k of STATS) {
+    totalPct[k] = CONFIG.raceClassTotal(s.racePct[k] || 0, s.classPct[k] || 0);
+    afterRC[k] = base[k] * totalPct[k] / 100;
+  }
+  const flatSum = { hp:0, atk:0, mag:0, agi:0 };
+  const pctSum = { hp:0, atk:0, mag:0, agi:0 };
+  for (const item of s.equipment || []) {
+    for (const k of STATS) {
+      flatSum[k] += parseFloat(item[k + 'Flat']) || 0;
+      pctSum[k]  += parseFloat(item[k + 'Pct'])  
