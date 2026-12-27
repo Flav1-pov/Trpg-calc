@@ -232,6 +232,10 @@ button.danger{
  .calc-keypad{gap:9px}
 }
 
+
+.effect-list{margin-top:10px;border-top:1px solid #ffffff18;padding-top:8px}.effect-list-title{font-size:12px;color:var(--gold2);font-weight:700;margin-bottom:5px}.effect-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;font-size:12px;border-bottom:1px solid #ffffff0d}.hp-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;align-items:end}.hp-controls label{grid-column:1/-1}.hp-controls input{grid-column:1/-1}.hp-controls button{padding:7px 5px;font-size:11px}.battle-participant{min-width:0}.battle-stat-grid{margin-top:7px}
+@media(max-width:520px){.hp-controls{grid-template-columns:1fr 1fr}.hp-controls button:last-child{grid-column:1/-1}}
+
 </style>
 </head>
 <body>
@@ -300,17 +304,27 @@ button.danger{
  <div class="note" style="margin-top:9px">Формула: (база после расы/профессии + сумма Flat) × (1 + сумма % / 100). Финальные значения округляются вверх.</div>
 </section>
  
- <section class="card">
-  <h2>Подготовка к бою</h2>
-  <div class="note">Добавляй сохранённых персонажей. Их характеристики берутся из сохранений и обновляются после перезаписи персонажа.</div>
-  <div class="grid" style="margin-top:12px">
+ <section class="card" id="battleCard">
+  <div class="section-head"><div><h2 style="margin:0">Боевой режим</h2><div class="note">Боевые изменения хранятся отдельно от сохранённых персонажей.</div></div><button id="clearBattleBtn" class="small danger">Сбросить бой</button></div>
+  <div class="grid">
    <div class="field"><label for="battleCharacterSelect">Сохранённый персонаж</label><select id="battleCharacterSelect"><option value="">Выбрать персонажа...</option></select></div>
    <div class="field"><label for="battleAlias">Имя в бою (необязательно)</label><input id="battleAlias" type="text" placeholder="Если отличается от имени персонажа"></div>
    <div class="field"><label for="battleSide">Сторона</label><select id="battleSide"><option value="player">Игроки</option><option value="enemy">Враги</option></select></div>
   </div>
   <div class="inline-actions"><button id="addBattleParticipantBtn" class="small">＋ Добавить в бой</button></div>
-  <div class="battle-table-wrap" style="margin-top:12px">
-   <div id="battleParticipants" class="battle-participants"><div class="empty">Участники боя пока не добавлены.</div></div>
+  <div id="battleParticipants" class="battle-participants"><div class="empty">Участники боя пока не добавлены.</div></div>
+  <div class="library-section">
+   <h3>Наложить эффект</h3>
+   <div class="grid" style="margin-top:10px">
+    <div class="field"><label for="effectParticipant">Участник</label><select id="effectParticipant"><option value="">Выбрать участника...</option></select></div>
+    <div class="field"><label for="effectName">Название эффекта</label><input id="effectName" placeholder="Зелье скорости"></div>
+    <div class="field"><label for="effectStat">Характеристика</label><select id="effectStat"><option value="agility">🪽 Ловкость</option><option value="attack">⚔️ Атака</option><option value="magic">✨ Магия</option><option value="hp">❤️ Максимальное HP</option><option value="all">Все характеристики</option></select></div>
+    <div class="field"><label for="effectMode">Тип изменения</label><select id="effectMode"><option value="pct">Процент (%)</option><option value="flat">Фиксированное значение</option></select></div>
+    <div class="field"><label for="effectValue">Значение (+ или −)</label><input id="effectValue" type="number" value="25" step="any"></div>
+    <div class="field"><label for="effectDuration">Длительность (постов, 0 — бесконечно)</label><input id="effectDuration" type="number" min="0" step="1" value="3"></div>
+   </div>
+   <div class="inline-actions"><button id="addEffectBtn" class="small">＋ Применить эффект</button></div>
+   <div class="note">Процентные эффекты применяются к итоговой характеристике персонажа. Несколько эффектов складываются между собой. Длительность уменьшается вручную кнопкой «Завершить пост» у конкретного участника.</div>
   </div>
   <div class="library-section">
    <h3>Проверка попадания</h3>
@@ -319,7 +333,7 @@ button.danger{
     <div class="field"><label for="targetSelect">Цель</label><select id="targetSelect"><option value="">Выбрать цель...</option></select></div>
    </div>
    <div id="hitResult" class="hit-result note" aria-live="polite">Выбери атакующего и цель.</div>
-   <div class="note" style="margin-top:10px">Порог зависит от разницы «Атака атакующего − Ловкость цели» в обе стороны: каждые 40 очков преимущества атаки снижают порог на 1 (минимум 5+), а каждые 40 очков преимущества ловкости повышают порог на 1 (максимум 15+).</div>
+   <div class="note" style="margin-top:10px">Порог: каждые 40 очков преимущества атаки снижают его на 1 (минимум 5+), а каждые 40 очков преимущества ловкости повышают его на 1 (максимум 15+).</div>
   </div>
  </section>
 
@@ -387,7 +401,8 @@ const KEYS={
  current:'trpg_current',list:'trpg_list',
  equipmentLibrary:'trpg_equipment_library',
  raceTemplates:'trpg_race_templates',
- classTemplates:'trpg_class_templates'
+ classTemplates:'trpg_class_templates',
+ battle:'trpg_battle_state'
 };
 const STATS=[{key:'hp',label:'❤️ HP'},{key:'attack',label:'⚔️ Атака'},{key:'magic',label:'✨ Магия'},{key:'agility',label:'🪽 Ловкость'}];
 const $=id=>document.getElementById(id);
@@ -546,56 +561,87 @@ function scheduleDraftSave(){clearTimeout(saveTimer);saveTimer=setTimeout(persis
 function syncSimpleFields(){state.name=$('charName').value;state.level=Math.max(1,Math.floor(num($('level').value,1)));state.raceName=$('raceName').value;state.className=$('className').value;if($('level').value!==String(state.level))$('level').value=state.level}
 
 
+function battleSavedState(){return readJSON(KEYS.battle,[])}
 function getBattleParticipants(){
- const raw=readJSON(KEYS.battle,[]);
- return Array.isArray(raw)?raw.filter(x=>x&&(x.characterId||x.id)).map(x=>({id:String(x.id),characterId:String(x.characterId||x.id),alias:String(x.alias||''),side:x.side==='enemy'?'enemy':'player'})):[];
+ const raw=battleSavedState();
+ if(!Array.isArray(raw))return [];
+ return raw.filter(x=>x&&(x.characterId||x.id)).map(x=>({
+  id:String(x.id),characterId:String(x.characterId||x.id),alias:String(x.alias||''),side:x.side==='enemy'?'enemy':'player',
+  currentHp:Number.isFinite(Number(x.currentHp))?Number(x.currentHp):null,
+  effects:Array.isArray(x.effects)?x.effects.map(e=>({id:String(e.id||uid('effect')),name:String(e.name||'Эффект'),stat:['hp','attack','magic','agility','all'].includes(e.stat)?e.stat:'agility',mode:e.mode==='flat'?'flat':'pct',value:num(e.value,0),remaining:Math.floor(num(e.remaining,-1))})):[]
+ }));
 }
 function saveBattleParticipants(list){writeJSON(KEYS.battle,list)}
 function battleEntry(id){
  const saved=getSavedList().find(x=>x.id===id);
  if(!saved)return null;
- return {id:saved.id,alias:'',name:saved.name,state:saved.state,stats:calculate(saved.state).final};
+ return {id:saved.id,name:saved.name,state:saved.state,baseStats:calculate(saved.state).final};
+}
+function battleStats(participant,entry){
+ const out={...entry.baseStats};
+ for(const st of STATS){
+  const relevant=participant.effects.filter(e=>e.stat===st.key||e.stat==='all');
+  const pct=relevant.filter(e=>e.mode==='pct').reduce((a,e)=>a+e.value,0);
+  const flat=relevant.filter(e=>e.mode==='flat').reduce((a,e)=>a+e.value,0);
+  out[st.key]=Math.max(0,Math.ceil((entry.baseStats[st.key]+flat)*(1+pct/100)-1e-9));
+ }
+ return out;
 }
 function renderBattle(){
  const saved=getSavedList(),participants=getBattleParticipants();
  $('battleCharacterSelect').innerHTML='<option value="">Выбрать персонажа...</option>'+saved.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ур. ${x.state.level}</option>`).join('');
  const rows=participants.map(p=>{
   const entry=battleEntry(p.characterId);
-  if(!entry)return `<article class="battle-participant"><div class="battle-participant-top"><strong>${esc(p.alias||'Удалённый персонаж')}</strong><button class="danger small" data-remove-battle="${esc(p.id)}" aria-label="Удалить участника">×</button></div><div class="note">${p.side==='enemy'?'Враги':'Игроки'} · Персонаж больше не найден в сохранениях</div></article>`;
-  const stats=entry.stats;
-  return `<article class="battle-participant side-${p.side}"><div class="battle-participant-top"><strong>${p.side==='enemy'?'👹':'🛡️'} ${esc(p.alias||entry.name)}</strong><button class="danger small" data-remove-battle="${esc(p.id)}" aria-label="Удалить участника">×</button></div><div class="battle-participant-meta">${p.side==='enemy'?'👹 Враги':'🛡️ Игроки'} · ур. ${entry.state.level}</div><div class="battle-stat-grid"><span>❤️ HP <b>${fmt(stats.hp)}</b></span><span>⚔️ Атака <b>${fmt(stats.attack)}</b></span><span>✨ Магия <b>${fmt(stats.magic)}</b></span><span>🪽 Ловкость <b>${fmt(stats.agility)}</b></span></div></article>`;
+  if(!entry)return `<article class="battle-participant"><div class="battle-participant-top"><strong>${esc(p.alias||'Удалённый персонаж')}</strong><button class="danger small" data-remove-battle="${esc(p.id)}">×</button></div><div class="note">Персонаж больше не найден в сохранениях</div></article>`;
+  const stats=battleStats(p,entry),maxHp=stats.hp;
+  if(p.currentHp===null)p.currentHp=maxHp;
+  p.currentHp=Math.max(0,Math.min(maxHp,p.currentHp));
+  const effects=p.effects.length?p.effects.map(e=>`<div class="effect-row"><span><b>${esc(e.name)}</b> · ${e.stat==='all'?'Все характеристики':({hp:'HP',attack:'Атака',magic:'Магия',agility:'Ловкость'}[e.stat])} · ${e.value>0?'+':''}${fmt(e.value)}${e.mode==='pct'?'%':''} · ${e.remaining>0?e.remaining+' пост.':'∞'}</span><button class="danger small" data-remove-effect="${esc(p.id)}" data-effect-id="${esc(e.id)}">×</button></div>`).join(''):'<div class="note">Активных эффектов нет.</div>';
+  return `<article class="battle-participant side-${p.side}"><div class="battle-participant-top"><strong>${p.side==='enemy'?'👹':'🛡️'} ${esc(p.alias||entry.name)}</strong><button class="danger small" data-remove-battle="${esc(p.id)}">Убрать</button></div><div class="battle-participant-meta">${p.side==='enemy'?'Враги':'Игроки'} · ур. ${entry.state.level}</div>
+   <div class="battle-stat-grid"><span>❤️ HP <b>${fmt(p.currentHp)} / ${fmt(maxHp)}</b></span><span>⚔️ Атака <b>${fmt(stats.attack)}</b></span><span>✨ Магия <b>${fmt(stats.magic)}</b></span><span>🪽 Ловкость <b>${fmt(stats.agility)}</b></span></div>
+   <div class="hp-controls"><label>Изменить HP</label><input type="number" min="0" step="any" value="" placeholder="Количество" data-hp-amount="${esc(p.id)}"><button class="small" data-hp-action="damage" data-id="${esc(p.id)}">− Урон</button><button class="small" data-hp-action="heal" data-id="${esc(p.id)}">＋ Лечение</button><button class="small secondary" data-hp-action="full" data-id="${esc(p.id)}">Полное HP</button></div>
+   <div class="effect-list"><div class="effect-list-title">Активные эффекты</div>${effects}</div><div class="inline-actions"><button class="small secondary" data-end-post="${esc(p.id)}">Завершить пост</button></div>
+  </article>`;
  }).join('');
+ saveBattleParticipants(participants);
  $('battleParticipants').innerHTML=rows||'<div class="empty">Участники боя пока не добавлены.</div>';
  const options=participants.map(p=>{const e=battleEntry(p.characterId);return e?`<option value="${esc(p.id)}">${esc(p.alias||e.name)} · ${p.side==='enemy'?'👹 враг':'🛡️ игрок'}</option>`:''}).join('');
- const attacker=$('attackerSelect').value,target=$('targetSelect').value;
- $('attackerSelect').innerHTML='<option value="">Выбрать атакующего...</option>'+options;
- $('targetSelect').innerHTML='<option value="">Выбрать цель...</option>'+options;
- if(participants.some(p=>p.id===attacker&&battleEntry(p.characterId)))$('attackerSelect').value=attacker;
- if(participants.some(p=>p.id===target&&battleEntry(p.characterId)))$('targetSelect').value=target;
+ const old={attacker:$('attackerSelect').value,target:$('targetSelect').value,effect:$('effectParticipant').value};
+ for(const id of ['attackerSelect','targetSelect','effectParticipant'])$(id).innerHTML='<option value="">Выбрать участника...</option>'+options;
+ if(participants.some(p=>p.id===old.attacker))$('attackerSelect').value=old.attacker;
+ if(participants.some(p=>p.id===old.target))$('targetSelect').value=old.target;
+ if(participants.some(p=>p.id===old.effect))$('effectParticipant').value=old.effect;
  updateHitResult();
 }
 function addBattleParticipant(){
- const id=$('battleCharacterSelect').value;
- if(!id){setStatus('Сначала выбери сохранённого персонажа.',true);return}
- const list=getBattleParticipants();
- list.push({id:uid('battle'),characterId:id,alias:$('battleAlias').value.trim(),side:$('battleSide').value==='enemy'?'enemy':'player'});
+ const id=$('battleCharacterSelect').value;if(!id){setStatus('Сначала выбери сохранённого персонажа.',true);return}
+ const list=getBattleParticipants(),entry=battleEntry(id);if(!entry)return;
+ list.push({id:uid('battle'),characterId:id,alias:$('battleAlias').value.trim(),side:$('battleSide').value==='enemy'?'enemy':'player',currentHp:entry.baseStats.hp,effects:[]});
  try{saveBattleParticipants(list);$('battleAlias').value='';$('battleCharacterSelect').value='';$('battleSide').value='player';renderBattle();setStatus('Участник добавлен в бой.')}
  catch(e){setStatus('Не удалось сохранить состав боя.',true)}
 }
-function removeBattleParticipant(id){
- try{saveBattleParticipants(getBattleParticipants().filter(x=>x.id!==id));renderBattle();setStatus('Участник удалён из боя.')}
- catch(e){setStatus('Не удалось изменить состав боя.',true)}
+function removeBattleParticipant(id){try{saveBattleParticipants(getBattleParticipants().filter(x=>x.id!==id));renderBattle();setStatus('Участник удалён из боя.')}catch(e){setStatus('Не удалось изменить состав боя.',true)}}
+function mutateBattleParticipant(id,fn){const list=getBattleParticipants(),p=list.find(x=>x.id===id);if(!p)return;fn(p);saveBattleParticipants(list);renderBattle()}
+function addBattleEffect(){
+ const id=$('effectParticipant').value,name=$('effectName').value.trim(),value=num($('effectValue').value,NaN),duration=Math.max(0,Math.floor(num($('effectDuration').value,0)));
+ if(!id||!name||!Number.isFinite(value)){setStatus('Выбери участника, укажи название и значение эффекта.',true);return}
+ mutateBattleParticipant(id,p=>p.effects.push({id:uid('effect'),name,stat:$('effectStat').value,mode:$('effectMode').value,value,remaining:duration===0?-1:duration}));
+ $('effectName').value='';setStatus('Эффект применён. Характеристики пересчитаны.');
 }
 function updateHitResult(){
- const participants=getBattleParticipants();
- const ap=participants.find(p=>p.id===$('attackerSelect').value),tp=participants.find(p=>p.id===$('targetSelect').value);
+ const participants=getBattleParticipants(),ap=participants.find(p=>p.id===$('attackerSelect').value),tp=participants.find(p=>p.id===$('targetSelect').value);
  const a=ap?battleEntry(ap.characterId):null,t=tp?battleEntry(tp.characterId):null;
  if(!a||!t){$('hitResult').textContent='Выбери атакующего и цель.';return}
- const attack=a.stats.attack,agility=t.stats.agility,difference=attack-agility;
- const steps=Math.floor(Math.abs(difference)/40);
- const threshold=Math.max(5,Math.min(15,10-Math.sign(difference)*steps));
+ const attack=battleStats(ap,a).attack,agility=battleStats(tp,t).agility,difference=attack-agility;
+ const steps=Math.floor(Math.abs(difference)/40),threshold=Math.max(5,Math.min(15,10-Math.sign(difference)*steps));
  const advantage=difference>0?'преимущество атаки':difference<0?'преимущество ловкости':'характеристики равны';
  $('hitResult').innerHTML=`Атака атакующего: <strong>${fmt(attack)}</strong><br>Ловкость цели: <strong>${fmt(agility)}</strong><br>Разница (атака − ловкость): <strong>${difference>0?'+':''}${fmt(difference)}</strong> · ${advantage}<br>Требуемый бросок: <strong>${threshold}+</strong>`;
+}
+function battleClick(e){
+ const remove=e.target.closest('[data-remove-battle]');if(remove){removeBattleParticipant(remove.dataset.removeBattle);return}
+ const removeEffect=e.target.closest('[data-remove-effect]');if(removeEffect){mutateBattleParticipant(removeEffect.dataset.removeEffect,p=>p.effects=p.effects.filter(x=>x.id!==removeEffect.dataset.effectId));return}
+ const hp=e.target.closest('[data-hp-action]');if(hp){const id=hp.dataset.id,field=document.querySelector(`[data-hp-amount="${CSS.escape(id)}"]`),amount=Math.max(0,num(field?.value,0));mutateBattleParticipant(id,p=>{const entry=battleEntry(p.characterId);if(!entry)return;const max=battleStats(p,entry).hp;if(hp.dataset.hpAction==='full')p.currentHp=max;else if(hp.dataset.hpAction==='damage')p.currentHp=Math.max(0,(p.currentHp??max)-amount);else p.currentHp=Math.min(max,(p.currentHp??max)+amount)});return}
+ const end=e.target.closest('[data-end-post]');if(end){mutateBattleParticipant(end.dataset.endPost,p=>{p.effects=p.effects.map(x=>({...x,remaining:x.remaining>0?x.remaining-1:x.remaining})).filter(x=>x.remaining!==0);});setStatus('Пост завершён: длительность эффектов обновлена.');}
 }
 let calcExpression='',calcJustEvaluated=false;
 function calcPretty(value){
@@ -803,9 +849,12 @@ $('githubConnectBtn').addEventListener('click',async()=>{
 });
 $('githubSaveBtn').addEventListener('click',saveToGitHub);
 $('addBattleParticipantBtn').addEventListener('click',addBattleParticipant);
+$('addEffectBtn').addEventListener('click',addBattleEffect);
+$('battleParticipants').addEventListener('click',battleClick);
+$('clearBattleBtn').addEventListener('click',()=>{if(confirm('Сбросить всех участников и эффекты текущего боя?')){saveBattleParticipants([]);renderBattle();setStatus('Боевой режим сброшен.')}});
 $('attackerSelect').addEventListener('change',updateHitResult);
 $('targetSelect').addEventListener('change',updateHitResult);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-remove-battle]');if(b)removeBattleParticipant(b.dataset.removeBattle)});
+
 document.querySelectorAll('[data-calc]').forEach(button=>button.addEventListener('click',()=>calcPress(button.dataset.calc)));
 document.addEventListener('keydown',e=>{
  if(e.target.matches('input,textarea,select'))return;
