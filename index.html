@@ -261,7 +261,7 @@ button.danger{
   <div class="field"><label for="charName">Имя персонажа</label><input id="charName" type="text" placeholder="Имя"></div>
   <div class="field"><label for="level">Уровень</label><input id="level" type="number" min="1" step="1" value="1"></div>
  </div>
- <div class="note" style="margin-top:9px">Базовые характеристики рассчитываются автоматически по уровню.</div>
+ <div class="note" style="margin-top:9px">Базовые характеристики растут каждый уровень: HP +30, атака +4, магия +4 и ловкость +4 за уровень после первого. Бонусы расы, класса и снаряжения применяются поверх базы.</div>
 </section>
 
 <section class="card">
@@ -319,7 +319,7 @@ button.danger{
     <div class="field"><label for="targetSelect">Цель</label><select id="targetSelect"><option value="">Выбрать цель...</option></select></div>
    </div>
    <div id="hitResult" class="hit-result note" aria-live="polite">Выбери атакующего и цель.</div>
-   <div class="note" style="margin-top:10px">Порог попадания по разнице «Атака атакующего − Ловкость цели»: 0–19 = 10+; 20–39 = 9+; 40–59 = 8+; 60–79 = 7+; 80–99 = 6+; 100–119 = 5+; 120–139 = 4+; 140–159 = 3+; 160+ = 2+.</div>
+   <div class="note" style="margin-top:10px">Порог зависит от разницы «Атака атакующего − Ловкость цели» в обе стороны: каждые 40 очков преимущества атаки снижают порог на 1 (минимум 5+), а каждые 40 очков преимущества ловкости повышают порог на 1 (максимум 15+).</div>
   </div>
  </section>
 
@@ -524,7 +524,12 @@ function normalizeLibraryItem(x){return {id:String(x.id||uid('item')),item:norma
 function normalizeTemplate(x,type){return {id:String(x.id||uid(type)),name:String(x.name||x.templateName||'Без названия'),pct:normalizePct(x.pct||x[type+'Pct']||{})}}
 function getEquipmentLibrary(){const a=readJSON(KEYS.equipmentLibrary,[]);return Array.isArray(a)?a.map(normalizeLibraryItem):[]}
 function getTemplates(key,type){const a=readJSON(key,[]);return Array.isArray(a)?a.map(x=>normalizeTemplate(x,type)):[]}
-function baseStats(level){const lv=Math.max(1,Math.floor(num(level,1)));return {hp:25+(lv-1)*30,attack:8+(lv-1)*4,magic:8+(lv-1)*4,agility:6+(lv-1)*4}}
+function baseStats(level){
+ const lv=Math.max(1,Math.floor(num(level,1)));
+ // Базовые значения увеличиваются каждый уровень, начиная с первого.
+ const gainedLevels=lv-1;
+ return {hp:25+gainedLevels*30,attack:8+gainedLevels*4,magic:8+gainedLevels*4,agility:6+gainedLevels*4};
+}
 function calculate(s){
  const base=baseStats(s.level),afterRaceClass={},flatSum={},pctSum={},afterFlat={},final={};
  STATS.forEach(st=>{const k=st.key,totalPct=num(s.racePct[k],100)+num(s.classPct[k],100)-100;afterRaceClass[k]=base[k]*totalPct/100;flatSum[k]=0;pctSum[k]=0;
@@ -586,9 +591,11 @@ function updateHitResult(){
  const ap=participants.find(p=>p.id===$('attackerSelect').value),tp=participants.find(p=>p.id===$('targetSelect').value);
  const a=ap?battleEntry(ap.characterId):null,t=tp?battleEntry(tp.characterId):null;
  if(!a||!t){$('hitResult').textContent='Выбери атакующего и цель.';return}
- const attack=a.stats.attack,agility=t.stats.agility,difference=Math.max(0,attack-agility);
- const threshold=Math.max(2,10-Math.floor(difference/20));
- $('hitResult').innerHTML=`Атака атакующего: <strong>${fmt(attack)}</strong><br>Ловкость цели: <strong>${fmt(agility)}</strong><br>Разница (с учётом нижней границы 0): <strong>${fmt(difference)}</strong><br>Требуемый бросок: <strong>${threshold}+</strong>`;
+ const attack=a.stats.attack,agility=t.stats.agility,difference=attack-agility;
+ const steps=Math.floor(Math.abs(difference)/40);
+ const threshold=Math.max(5,Math.min(15,10-Math.sign(difference)*steps));
+ const advantage=difference>0?'преимущество атаки':difference<0?'преимущество ловкости':'характеристики равны';
+ $('hitResult').innerHTML=`Атака атакующего: <strong>${fmt(attack)}</strong><br>Ловкость цели: <strong>${fmt(agility)}</strong><br>Разница (атака − ловкость): <strong>${difference>0?'+':''}${fmt(difference)}</strong> · ${advantage}<br>Требуемый бросок: <strong>${threshold}+</strong>`;
 }
 let calcExpression='',calcJustEvaluated=false;
 function calcPretty(value){
