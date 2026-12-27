@@ -242,6 +242,16 @@ button.danger{
 @media(max-width:560px){.battle-participants{grid-template-columns:1fr}.battle-stat-grid{gap:4px}.battle-participant{padding:9px}.hp-controls{gap:5px}.hp-controls button{font-size:10px;padding:7px 3px}}
 @media(max-width:520px){.hp-controls{grid-template-columns:1fr 1fr}.hp-controls button:last-child{grid-column:1/-1}}
 
+
+/* Individually collapsible main sections */
+.collapsible-card{padding:0;overflow:hidden}
+.collapsible-card>summary{cursor:pointer;list-style:none;padding:15px 16px;color:var(--gold2);font-size:17px;font-weight:750;display:flex;align-items:center;justify-content:space-between;gap:12px;user-select:none}
+.collapsible-card>summary::-webkit-details-marker{display:none}
+.collapsible-card>summary:after{content:'＋';color:var(--gold);font-size:18px;line-height:1}
+.collapsible-card[open]>summary:after{content:'−'}
+.collapsible-card[open]>summary{border-bottom:1px solid var(--line)}
+.collapsible-card>.collapse-content{padding:14px 16px 16px}
+@media(max-width:560px){.collapsible-card>summary{padding:13px 12px}.collapsible-card>.collapse-content{padding:12px}}
 </style>
 </head>
 <body>
@@ -251,9 +261,9 @@ button.danger{
  <div class="actions"><button id="newBtn" class="secondary">Новый</button><button id="savedBtn">Персонажи</button></div>
 </header>
 
-<section class="card" id="githubCard">
+<details class="card collapsible-card" id="githubCard" open><summary>Общее хранилище GitHub</summary><div class="collapse-content">
  <div class="section-head">
-  <div><h2 style="margin:0">Общее хранилище GitHub</h2><div class="note">Подключи репозиторий один раз на этом устройстве. Кнопка «Сохранить в GitHub» отправляет туда персонажей и всю библиотеку.</div></div>
+  <div><div class="note">Подключи репозиторий один раз на этом устройстве. Кнопка «Сохранить в GitHub» отправляет туда персонажей и всю библиотеку.</div></div>
   <span class="note" id="githubConnectionState">Не подключено</span>
  </div>
  <div class="grid">
@@ -262,20 +272,20 @@ button.danger{
  </div>
  <div class="actions" style="margin-top:10px"><button id="githubSaveBtn">Сохранить в GitHub</button></div>
  <div class="note" style="margin-top:9px">Игрокам токен не нужен: общая база загружается из публичного репозитория. Токен администратора нужен только для записи, не встраивается в HTML и хранится локально в браузере. Не передавай его игрокам.</div>
-</section>
+</div></details>
 
 
-<section class="card">
- <h2>Персонаж</h2>
+<details class="card collapsible-card" id="characterSection" open><summary>Персонаж</summary><div class="collapse-content">
+ 
  <div class="grid">
   <div class="field"><label for="charName">Имя персонажа</label><input id="charName" type="text" placeholder="Имя"></div>
   <div class="field"><label for="level">Уровень</label><input id="level" type="number" min="1" step="1" value="1"></div>
  </div>
  <div class="note" style="margin-top:9px">Базовые характеристики растут каждый уровень: HP +30, атака +4, магия +4 и ловкость +4 за уровень после первого. Бонусы расы, класса и снаряжения применяются поверх базы.</div>
-</section>
+</div></details>
 
-<section class="card">
- <h2>Раса и профессия</h2>
+<details class="card collapsible-card" id="raceClassSection"><summary>Раса и профессия</summary><div class="collapse-content">
+ 
  <div class="grid">
   <div class="field"><label for="raceName">Раса</label><input id="raceName" type="text" placeholder="Человек"></div>
   <div class="field"><label for="className">Профессия / класс</label><input id="className" type="text" placeholder="Воин, маг..."></div>
@@ -291,27 +301,27 @@ button.danger{
  <div style="margin-top:15px" class="stat-head"><span>Характеристика</span><span>База</span><span>Раса %</span><span>Профессия %</span><span>Итого %</span></div>
  <div id="pctRows"></div>
  <div class="note" style="margin-top:8px">Итоговый процент = процент расы + процент профессии − 100. Шаблон сохраняет название и четыре процентных значения.</div>
-</section>
+</div></details>
 
-<section class="card">
- <div class="section-head"><div><h2 style="margin:0">Снаряжение персонажа</h2><div class="note">Добавляй предметы вручную или бери готовые из своей библиотеки.</div></div>
+<details class="card collapsible-card" id="equipmentSection"><summary>Снаряжение</summary><div class="collapse-content">
+ <div class="section-head"><div><div class="note">Добавляй предметы вручную или бери готовые из своей библиотеки.</div></div>
   <div class="actions"><button id="addEquipBtn" class="small">＋ Новый предмет</button><button id="openLibraryBtn" class="small secondary">Библиотека предметов</button></div>
  </div>
  <div id="equipmentList"></div>
-</section>
+</div></details>
 
-<section class="card">
- <h2>Итоговые характеристики</h2>
+<details class="card collapsible-card" id="resultSection"><summary>Итоговые характеристики</summary><div class="collapse-content">
+ 
  <div id="resultGrid" class="result-grid"></div>
  <div class="breakdown">
   <div class="break-row head"><span>Этап</span><span>HP</span><span>Атака</span><span>Магия</span><span>Ловк.</span></div>
   <div id="breakdownRows"></div>
  </div>
  <div class="note" style="margin-top:9px">Формула: (база после расы/профессии + сумма Flat) × (1 + сумма % / 100). Финальные значения округляются вверх.</div>
-</section>
+</div></details>
  
- <section class="card" id="battleCard">
-  <div class="section-head"><div><h2 style="margin:0">Боевой режим</h2><div class="note">Боевые изменения хранятся отдельно от сохранённых персонажей.</div></div><button id="clearBattleBtn" class="small danger">Сбросить бой</button></div>
+ <details class="card collapsible-card" id="battleCard"><summary>Боевой режим</summary><div class="collapse-content">
+  <div class="section-head"><div><div class="note">Боевые изменения хранятся отдельно от сохранённых персонажей.</div></div><button id="clearBattleBtn" class="small danger">Сбросить бой</button></div>
   <div class="grid">
    <div class="field"><label for="battleCharacterSelect">Сохранённый персонаж</label><select id="battleCharacterSelect"><option value="">Выбрать персонажа...</option></select></div>
    <div class="field"><label for="battleAlias">Имя в бою (необязательно)</label><input id="battleAlias" type="text" placeholder="Если отличается от имени персонажа"></div>
@@ -356,9 +366,9 @@ button.danger{
     <div class="note">Формула: текущая атака или магия × процент навыка × количество ударов. Итог округляется вверх; барьеры цели поглощают урон раньше HP.</div>
    </details>
   </div>
- </section>
+ </div></details>
 
- <section class="card calculator-card">
+ <details class="card collapsible-card" id="calculatorSection"><summary>Калькулятор</summary><div class="collapse-content">
   <div class="calc-toolbar"><button id="copyCalcBtn" class="small secondary">Копировать</button></div>
   <div class="phone-calculator" aria-label="Калькулятор">
    <div class="calc-display" aria-live="polite">
@@ -388,12 +398,12 @@ button.danger{
     <button type="button" class="calc-key calc-equals" data-calc="equals">=</button>
    </div>
   </div>
- </section>
+ </div></details>
 
- <section class="card">
-  <div class="section-head"><div><h2 style="margin:0">Заметки сессии</h2><div class="note">Сохраняются только на этом устройстве и не отправляются в общую библиотеку GitHub.</div></div><button id="clearNotesBtn" class="small danger">Очистить</button></div>
+ <details class="card collapsible-card" id="notesSection"><summary>Заметки</summary><div class="collapse-content">
+  <div class="section-head"><div><div class="note">Сохраняются только на этом устройстве и не отправляются в общую библиотеку GitHub.</div></div><button id="clearNotesBtn" class="small danger">Очистить</button></div>
   <textarea id="sessionNotes" placeholder="Записывай подсчёты, эффекты и напоминания..."></textarea>
- </section>
+ </div></details>
 
  <div class="status" id="status" aria-live="polite"></div>
 </main>
