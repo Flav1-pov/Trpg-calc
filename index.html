@@ -66,6 +66,39 @@ button.small{padding:7px 10px;font-size:12px}
 .empty{color:var(--muted);text-align:center;padding:20px}
 .library-section{border:1px solid #ffffff16;border-radius:12px;padding:12px;margin:12px 0}
 .library-section h3{margin-bottom:8px}
+
+/* Большое поле заметок */
+#sessionNotes{display:block;width:100%;min-height:520px;resize:vertical;background:#111116;border:1px solid #49434a;border-radius:12px;color:var(--text);padding:15px;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#sessionNotes:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px #d8b66b22}
+/* Участники боя — компактные карточки без широкой таблицы */
+.battle-participants{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;margin-top:12px}
+.battle-participant{min-width:0;border:1px solid #ffffff20;border-radius:12px;padding:11px;background:#ffffff06}
+.battle-participant-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.battle-participant-top strong{overflow-wrap:anywhere}
+.battle-participant-meta{font-size:12px;color:var(--muted);margin:3px 0 9px}
+.battle-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.battle-stat-grid span{font-size:12px;color:var(--muted);background:#0002;border-radius:7px;padding:6px}
+.battle-stat-grid b{color:var(--text);margin-left:3px}
+/* Клавиатура калькулятора в стиле мобильного приложения */
+.calculator-card{max-width:560px;margin-left:auto;margin-right:auto;background:#f4f4f4;color:#171717;border-color:#d8d8d8}
+.calculator-card h2{color:#222}
+.calculator-card .note{color:#666}
+.calc-toolbar{display:flex;justify-content:flex-end;min-height:34px}
+.phone-calculator{max-width:440px;margin:0 auto}
+.calc-display{min-height:150px;padding:20px 10px 18px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;overflow:hidden}
+.calc-expression{min-height:28px;width:100%;text-align:right;color:#666;font-size:clamp(17px,4vw,22px);overflow-wrap:anywhere}
+.calc-main-display{width:100%;text-align:right;font-size:clamp(42px,11vw,64px);line-height:1.15;font-weight:400;color:#111;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.calc-keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:8px 0 4px}
+.calc-key{aspect-ratio:1;border:0;border-radius:50%;padding:0;background:#fff;color:#111;font-size:clamp(27px,7vw,39px);font-weight:450;box-shadow:0 2px 3px #0005;display:flex;align-items:center;justify-content:center;min-width:0}
+.calc-key:active{transform:scale(.96);filter:brightness(1.18)}
+.calc-key.calc-clear{color:#e45c48;background:#fff}
+.calc-key.calc-function,.calc-key.calc-operator{color:#176fe8;background:#fff}
+.calc-key.calc-equals{background:#176fe8;color:#fff;font-weight:700}
+@media(max-width:600px){
+ #sessionNotes{min-height:420px;font-size:14px}
+ .calc-keypad{gap:9px}
+ .calc-display{min-height:132px;padding:14px 5px}
+}
 @media(max-width:600px){
  body{padding:12px 9px 30px}.card{padding:13px;border-radius:13px}
  .stat-head,.stat-row{grid-template-columns:72px repeat(4,minmax(0,1fr));gap:4px}
@@ -77,6 +110,128 @@ button.small{padding:7px 10px;font-size:12px}
  .section-head{align-items:flex-start;flex-direction:column}
  .equip-top button{flex:1}
 }
+
+/* === DARK FANTASY GOLD / RUBY THEME === */
+:root{
+ --bg:#070817;--panel:#0d0b1c;--line:#80602f;--gold:#d8ad55;--gold2:#ffe6a0;
+ --text:#f4e8cf;--muted:#b7a9a0;--red:#e28b9b;--green:#a9d49b;
+ color-scheme:dark;
+}
+html{background:#060715}
+body{
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(31,53,105,.48),transparent 38%),
+  radial-gradient(ellipse at 88% 18%,rgba(77,20,78,.28),transparent 34%),
+  radial-gradient(ellipse at 50% 100%,rgba(23,35,76,.30),transparent 45%),
+  linear-gradient(145deg,#070817 0%,#09091a 48%,#10091b 100%);
+ color:var(--text);font-family:Georgia,"Times New Roman",serif;
+}
+main{width:min(1180px,100%)}
+h1,h2,h3,.stat-name,.equip-stat strong{font-family:Georgia,"Times New Roman",serif;text-shadow:0 0 14px #b37a3c22}
+h1{color:#ffe7a2;letter-spacing:.035em}
+h2,h3{color:#f4d58c}
+.sub,.note,label,.saved-meta{color:#b9a9b0}
+.card{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(69,28,77,.18),transparent 62%),
+  linear-gradient(145deg,rgba(13,13,34,.98),rgba(9,8,24,.98));
+ border:1px solid #876735;border-radius:15px;
+ box-shadow:0 0 0 1px #d8aa4b20 inset,0 10px 32px #0008,0 0 22px #29143c22;
+}
+.card:before{
+ content:"";position:absolute;inset:5px;pointer-events:none;z-index:-1;
+ border:1px solid #d5aa5a25;border-radius:10px;
+}
+.card:after{
+ content:"✧";position:absolute;right:10px;top:3px;color:#d7ad60aa;
+ font-size:17px;pointer-events:none;
+}
+input,select,textarea,#sessionNotes{
+ background:linear-gradient(145deg,#090a1a,#100b20)!important;
+ border:1px solid #8a6939!important;color:#f5e9d4!important;border-radius:10px;
+}
+input:focus,select:focus,textarea:focus,#sessionNotes:focus{
+ border-color:#f0cc78!important;box-shadow:0 0 0 2px #d8aa4b25,0 0 14px #9d5a7022!important;
+}
+button{
+ border:1px solid #d0a452;
+ background:linear-gradient(115deg,#72152e 0%,#9b1740 48%,#421044 100%);
+ color:#ffe8a6;border-radius:999px;
+ box-shadow:0 2px 0 #39203a,0 0 12px #9b315022,inset 0 1px #ffdfa055;
+ font-family:Georgia,"Times New Roman",serif;
+}
+button:hover{filter:brightness(1.16);box-shadow:0 0 15px #d7a64b44,inset 0 1px #fff3}
+button.secondary{
+ border-color:#927447;background:linear-gradient(120deg,#17132a,#29203c);
+ color:#e7d5ad;
+}
+button.danger{
+ border-color:#a65a59;background:linear-gradient(120deg,#4a1529,#32142c);
+ color:#ffc0bd;
+}
+.stat-head{color:#d9bd80}
+.stat-row{border-top:1px solid #b88d4b35}
+.stat-name{color:#f2d89a}
+.pct{color:#c3b4a9}
+.result,.equip-item,.battle-participant,.library-section{
+ background:linear-gradient(145deg,#111027,#0b0a1c);
+ border:1px solid #80613a;border-radius:12px;
+ box-shadow:inset 0 0 0 1px #d4a84b12,0 5px 16px #0004;
+}
+.result .name{color:#c2b2ad}
+.result .value{color:#ffe4a0;text-shadow:0 0 12px #c28a3c33}
+.breakdown{border-top:1px solid #a77c423d}
+.break-row.head{color:#d2b981}
+.equip-stat{border-top:1px solid #b88d4b35}
+.equip-stat strong{color:#f0d18a}
+.battle-participant{background:linear-gradient(140deg,#17112b,#0c1027)}
+.battle-participant.side-player{border-color:#6484b8;box-shadow:inset 0 0 0 1px #6484b822,0 5px 16px #0004}
+.battle-participant.side-enemy{border-color:#a34c5b;box-shadow:inset 0 0 0 1px #a34c5b22,0 5px 16px #0004}
+.battle-participant.side-player .battle-participant-top strong{color:#c6dcff}
+.battle-participant.side-enemy .battle-participant-top strong{color:#ffc1c1}
+.stat-name,.result .name,.equip-stat strong{letter-spacing:.01em}
+.battle-stat-grid span{background:#070817;color:#c5b8b2;border:1px solid #6b543329}
+.battle-stat-grid b{color:#ffe2a0}
+.modal{background:#02030bd9;backdrop-filter:blur(7px)}
+.modal-box{
+ background:linear-gradient(145deg,#14112a,#090a1b);
+ border:1px solid #bd914b;border-radius:14px;
+ box-shadow:0 0 0 1px #e0b75a22 inset,0 22px 80px #000b;
+}
+.saved-item{border-bottom:1px solid #a77c4238}
+.empty{color:#b9a9b0}
+#sessionNotes{min-height:520px}
+.calculator-card{
+ max-width:560px;margin-left:auto;margin-right:auto;
+ background:linear-gradient(145deg,#111027,#090a1c)!important;
+ color:#f4e8cf!important;border-color:#a17a43!important;
+}
+.calculator-card h2{color:#f5d992}
+.calculator-card .note{color:#b9a9b0}
+.calc-display{background:linear-gradient(145deg,#090a1b,#100b20);border:1px solid #745735;border-radius:12px;margin:6px 0 12px}
+.calc-expression{color:#b9a9b0}
+.calc-main-display{color:#fff0c8;text-shadow:0 0 14px #d3a14c35}
+.calc-key{
+ background:linear-gradient(145deg,#74152f,#3d1238)!important;
+ color:#ffe9ad!important;border:1px solid #d0a452!important;
+ box-shadow:0 3px 0 #28152d,0 0 12px #b36b3b22,inset 0 1px #ffe6a055;
+ font-family:Georgia,"Times New Roman",serif;
+}
+.calc-key.calc-clear{color:#ffb2a7!important}
+.calc-key.calc-function,.calc-key.calc-operator{color:#ffe3a0!important}
+.calc-key.calc-equals{
+ background:linear-gradient(145deg,#b11e48,#65134a)!important;
+ color:#fff0bd!important;border-color:#f0c66c!important;
+}
+#githubConnectionState{color:#e4c47f!important}
+@media(max-width:600px){
+ body{padding:10px 8px 26px}
+ .card{padding:13px}
+ #sessionNotes{min-height:420px}
+ .calc-keypad{gap:9px}
+}
+
 </style>
 </head>
 <body>
@@ -96,7 +251,7 @@ button.small{padding:7px 10px;font-size:12px}
   <div class="field" style="justify-content:end"><button id="githubConnectBtn" class="secondary">Подключить / загрузить</button></div>
  </div>
  <div class="actions" style="margin-top:10px"><button id="githubSaveBtn">Сохранить в GitHub</button></div>
- <div class="note" style="margin-top:9px">Важно: если все игроки используют один общий токен, каждый из них сможет изменять общую базу. Не вставляй токен в исходный HTML-код — вводи его в это поле. Токен хранится только в браузере этого устройства.</div>
+ <div class="note" style="margin-top:9px">Игрокам токен не нужен: общая база загружается из публичного репозитория. Токен администратора нужен только для записи, не встраивается в HTML и хранится локально в браузере. Не передавай его игрокам.</div>
 </section>
 
 
@@ -144,7 +299,68 @@ button.small{padding:7px 10px;font-size:12px}
  </div>
  <div class="note" style="margin-top:9px">Формула: (база после расы/профессии + сумма Flat) × (1 + сумма % / 100). Финальные значения округляются вверх.</div>
 </section>
-<div class="status" id="status" aria-live="polite"></div>
+ 
+ <section class="card">
+  <h2>Подготовка к бою</h2>
+  <div class="note">Добавляй сохранённых персонажей. Их характеристики берутся из сохранений и обновляются после перезаписи персонажа.</div>
+  <div class="grid" style="margin-top:12px">
+   <div class="field"><label for="battleCharacterSelect">Сохранённый персонаж</label><select id="battleCharacterSelect"><option value="">Выбрать персонажа...</option></select></div>
+   <div class="field"><label for="battleAlias">Имя в бою (необязательно)</label><input id="battleAlias" type="text" placeholder="Если отличается от имени персонажа"></div>
+   <div class="field"><label for="battleSide">Сторона</label><select id="battleSide"><option value="player">Игроки</option><option value="enemy">Враги</option></select></div>
+  </div>
+  <div class="inline-actions"><button id="addBattleParticipantBtn" class="small">＋ Добавить в бой</button></div>
+  <div class="battle-table-wrap" style="margin-top:12px">
+   <div id="battleParticipants" class="battle-participants"><div class="empty">Участники боя пока не добавлены.</div></div>
+  </div>
+  <div class="library-section">
+   <h3>Проверка попадания</h3>
+   <div class="grid">
+    <div class="field"><label for="attackerSelect">Атакующий</label><select id="attackerSelect"><option value="">Выбрать атакующего...</option></select></div>
+    <div class="field"><label for="targetSelect">Цель</label><select id="targetSelect"><option value="">Выбрать цель...</option></select></div>
+   </div>
+   <div id="hitResult" class="hit-result note" aria-live="polite">Выбери атакующего и цель.</div>
+   <div class="note" style="margin-top:10px">Порог попадания по разнице «Атака атакующего − Ловкость цели»: 0–19 = 10+; 20–39 = 9+; 40–59 = 8+; 60–79 = 7+; 80–99 = 6+; 100–119 = 5+; 120–139 = 4+; 140–159 = 3+; 160+ = 2+.</div>
+  </div>
+ </section>
+
+ <section class="card calculator-card">
+  <div class="calc-toolbar"><button id="copyCalcBtn" class="small secondary">Копировать</button></div>
+  <div class="phone-calculator" aria-label="Калькулятор">
+   <div class="calc-display" aria-live="polite">
+    <div id="calcExpression" class="calc-expression"></div>
+    <div id="calcResult" class="calc-main-display">0</div>
+   </div>
+   <div class="calc-keypad">
+    <button type="button" class="calc-key calc-clear" data-calc="clear">C</button>
+    <button type="button" class="calc-key calc-function" data-calc="percent">%</button>
+    <button type="button" class="calc-key calc-function" data-calc="backspace" aria-label="Удалить последний символ">⌫</button>
+    <button type="button" class="calc-key calc-operator" data-calc="/">÷</button>
+    <button type="button" class="calc-key" data-calc="7">7</button>
+    <button type="button" class="calc-key" data-calc="8">8</button>
+    <button type="button" class="calc-key" data-calc="9">9</button>
+    <button type="button" class="calc-key calc-operator" data-calc="*">×</button>
+    <button type="button" class="calc-key" data-calc="4">4</button>
+    <button type="button" class="calc-key" data-calc="5">5</button>
+    <button type="button" class="calc-key" data-calc="6">6</button>
+    <button type="button" class="calc-key calc-operator" data-calc="-">−</button>
+    <button type="button" class="calc-key" data-calc="1">1</button>
+    <button type="button" class="calc-key" data-calc="2">2</button>
+    <button type="button" class="calc-key" data-calc="3">3</button>
+    <button type="button" class="calc-key calc-operator" data-calc="+">+</button>
+    <button type="button" class="calc-key calc-function" data-calc="copy" aria-label="Копировать результат">▣</button>
+    <button type="button" class="calc-key" data-calc="0">0</button>
+    <button type="button" class="calc-key" data-calc=".">,</button>
+    <button type="button" class="calc-key calc-equals" data-calc="equals">=</button>
+   </div>
+  </div>
+ </section>
+
+ <section class="card">
+  <div class="section-head"><div><h2 style="margin:0">Заметки сессии</h2><div class="note">Сохраняются только на этом устройстве и не отправляются в общую библиотеку GitHub.</div></div><button id="clearNotesBtn" class="small danger">Очистить</button></div>
+  <textarea id="sessionNotes" placeholder="Записывай подсчёты, эффекты и напоминания..."></textarea>
+ </section>
+
+ <div class="status" id="status" aria-live="polite"></div>
 </main>
 
 <div class="modal" id="savedModal" role="dialog" aria-modal="true" aria-label="Сохранённые персонажи">
@@ -173,7 +389,7 @@ const KEYS={
  raceTemplates:'trpg_race_templates',
  classTemplates:'trpg_class_templates'
 };
-const STATS=[{key:'hp',label:'HP'},{key:'attack',label:'Атака'},{key:'magic',label:'Магия'},{key:'agility',label:'Ловкость'}];
+const STATS=[{key:'hp',label:'❤️ HP'},{key:'attack',label:'⚔️ Атака'},{key:'magic',label:'✨ Магия'},{key:'agility',label:'🪽 Ловкость'}];
 const $=id=>document.getElementById(id);
 const num=(v,fallback=0)=>{const n=Number(v);return Number.isFinite(n)?n:fallback};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -196,15 +412,18 @@ function encodeBase64Utf8(text){
 function decodeBase64Utf8(text){
  const binary=atob(String(text).replace(/\s/g,''));const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes);
 }
-async function githubRequest(url,options={}){
+async function githubRequest(url,options={},requireToken=false){
  const token=githubToken();
- if(!token)throw new Error('Сначала введи GitHub-токен.');
- const response=await fetch(url,{...options,headers:{...githubHeaders(token),...(options.headers||{})}});
+ if(requireToken&&!token)throw new Error('Для записи введи личный GitHub-токен администратора.');
+ const headers={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(options.headers||{})};
+ if(token&&requireToken)headers.Authorization='Bearer '+token;
+ if(options.body)headers['Content-Type']='application/json';
+ const response=await fetch(url,{...options,headers});
  const data=await response.json().catch(()=>({}));
  if(!response.ok){
   const detail=data.message||('HTTP '+response.status);
-  if(response.status===401||response.status===403)throw new Error('GitHub отклонил токен или у него нет прав Contents: Read and write. '+detail);
-  if(response.status===404)throw new Error('Репозиторий или файл не найден. Проверь доступ к Flav1-pov/Trpg-calc. '+detail);
+  if(response.status===401||response.status===403)throw new Error('GitHub отклонил токен или у него нет нужных прав. '+detail);
+  if(response.status===404)throw new Error('Репозиторий или файл не найден либо репозиторий не публичный. '+detail);
   throw new Error(detail);
  }
  return data;
@@ -232,14 +451,14 @@ function applyRemoteData(data){
  if(Array.isArray(data.equipmentLibrary))writeJSON(KEYS.equipmentLibrary,data.equipmentLibrary.map(normalizeLibraryItem));
  if(Array.isArray(data.raceTemplates))writeJSON(KEYS.raceTemplates,data.raceTemplates.map(x=>normalizeTemplate(x,'race')));
  if(Array.isArray(data.classTemplates))writeJSON(KEYS.classTemplates,data.classTemplates.map(x=>normalizeTemplate(x,'class')));
- activeId=null;persistCurrent();fillForm();renderSavedList();renderLibrary();
+ activeId=null;persistCurrent();fillForm();renderSavedList();renderLibrary();renderBattle();
 }
 async function loadFromGitHub(){
  setGithubState('Загрузка…');
  const repo=await githubRequest(githubApi('/repos/'+GITHUB.owner+'/'+GITHUB.repo));
  githubBranch=repo.default_branch||'main';
  const url=githubApi('/repos/'+GITHUB.owner+'/'+GITHUB.repo+'/contents/'+GITHUB.file+'?ref='+encodeURIComponent(githubBranch));
- const response=await fetch(url,{headers:githubHeaders(githubToken())});
+ const response=await fetch(url,{headers:{'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
  if(response.status===404){
   setGithubState('Подключено · база пока пуста');
   setStatus('GitHub подключён. Создай данные и нажми «Сохранить в GitHub».');
@@ -253,12 +472,13 @@ async function loadFromGitHub(){
  setStatus('Данные успешно загружены из GitHub.');
 }
 async function saveToGitHub(){
+ const enteredToken=$('githubToken').value.trim();if(enteredToken)localStorage.setItem(GITHUB.tokenKey,enteredToken);
  const token=githubToken();if(!token){setStatus('Сначала введи GitHub-токен и нажми «Подключить / загрузить».',true);return}
  const btn=$('githubSaveBtn');btn.disabled=true;btn.textContent='Сохранение…';
  try{
   // Сохраняем текущего персонажа в локальный список, затем отправляем всю общую базу.
   saveCharacter();
-  const repo=await githubRequest(githubApi('/repos/'+GITHUB.owner+'/'+GITHUB.repo));
+  const repo=await githubRequest(githubApi('/repos/'+GITHUB.owner+'/'+GITHUB.repo),{},true);
   githubBranch=repo.default_branch||githubBranch||'main';
   const base=githubApi('/repos/'+GITHUB.owner+'/'+GITHUB.repo+'/contents/'+GITHUB.file);
   let sha=null;
@@ -268,7 +488,7 @@ async function saveToGitHub(){
   const payload=collectRemoteData();
   const body={message:'Обновление данных калькулятора ТРПГ',content:encodeBase64Utf8(JSON.stringify(payload,null,2)),branch:githubBranch};
   if(sha)body.sha=sha;
-  await githubRequest(base,{method:'PUT',body:JSON.stringify(body)});
+  await githubRequest(base,{method:'PUT',body:JSON.stringify(body)},true);
   setGithubState('Подключено · сохранено');
   setStatus('Готово! Персонаж, расы, профессии и снаряжение сохранены в GitHub.');
  }catch(e){
@@ -320,6 +540,122 @@ function persistCurrent(){try{writeJSON(KEYS.current,state)}catch(e){setStatus('
 function scheduleDraftSave(){clearTimeout(saveTimer);saveTimer=setTimeout(persistCurrent,180)}
 function syncSimpleFields(){state.name=$('charName').value;state.level=Math.max(1,Math.floor(num($('level').value,1)));state.raceName=$('raceName').value;state.className=$('className').value;if($('level').value!==String(state.level))$('level').value=state.level}
 
+
+function getBattleParticipants(){
+ const raw=readJSON(KEYS.battle,[]);
+ return Array.isArray(raw)?raw.filter(x=>x&&(x.characterId||x.id)).map(x=>({id:String(x.id),characterId:String(x.characterId||x.id),alias:String(x.alias||''),side:x.side==='enemy'?'enemy':'player'})):[];
+}
+function saveBattleParticipants(list){writeJSON(KEYS.battle,list)}
+function battleEntry(id){
+ const saved=getSavedList().find(x=>x.id===id);
+ if(!saved)return null;
+ return {id:saved.id,alias:'',name:saved.name,state:saved.state,stats:calculate(saved.state).final};
+}
+function renderBattle(){
+ const saved=getSavedList(),participants=getBattleParticipants();
+ $('battleCharacterSelect').innerHTML='<option value="">Выбрать персонажа...</option>'+saved.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ур. ${x.state.level}</option>`).join('');
+ const rows=participants.map(p=>{
+  const entry=battleEntry(p.characterId);
+  if(!entry)return `<article class="battle-participant"><div class="battle-participant-top"><strong>${esc(p.alias||'Удалённый персонаж')}</strong><button class="danger small" data-remove-battle="${esc(p.id)}" aria-label="Удалить участника">×</button></div><div class="note">${p.side==='enemy'?'Враги':'Игроки'} · Персонаж больше не найден в сохранениях</div></article>`;
+  const stats=entry.stats;
+  return `<article class="battle-participant side-${p.side}"><div class="battle-participant-top"><strong>${p.side==='enemy'?'👹':'🛡️'} ${esc(p.alias||entry.name)}</strong><button class="danger small" data-remove-battle="${esc(p.id)}" aria-label="Удалить участника">×</button></div><div class="battle-participant-meta">${p.side==='enemy'?'👹 Враги':'🛡️ Игроки'} · ур. ${entry.state.level}</div><div class="battle-stat-grid"><span>❤️ HP <b>${fmt(stats.hp)}</b></span><span>⚔️ Атака <b>${fmt(stats.attack)}</b></span><span>✨ Магия <b>${fmt(stats.magic)}</b></span><span>🪽 Ловкость <b>${fmt(stats.agility)}</b></span></div></article>`;
+ }).join('');
+ $('battleParticipants').innerHTML=rows||'<div class="empty">Участники боя пока не добавлены.</div>';
+ const options=participants.map(p=>{const e=battleEntry(p.characterId);return e?`<option value="${esc(p.id)}">${esc(p.alias||e.name)} · ${p.side==='enemy'?'👹 враг':'🛡️ игрок'}</option>`:''}).join('');
+ const attacker=$('attackerSelect').value,target=$('targetSelect').value;
+ $('attackerSelect').innerHTML='<option value="">Выбрать атакующего...</option>'+options;
+ $('targetSelect').innerHTML='<option value="">Выбрать цель...</option>'+options;
+ if(participants.some(p=>p.id===attacker&&battleEntry(p.characterId)))$('attackerSelect').value=attacker;
+ if(participants.some(p=>p.id===target&&battleEntry(p.characterId)))$('targetSelect').value=target;
+ updateHitResult();
+}
+function addBattleParticipant(){
+ const id=$('battleCharacterSelect').value;
+ if(!id){setStatus('Сначала выбери сохранённого персонажа.',true);return}
+ const list=getBattleParticipants();
+ list.push({id:uid('battle'),characterId:id,alias:$('battleAlias').value.trim(),side:$('battleSide').value==='enemy'?'enemy':'player'});
+ try{saveBattleParticipants(list);$('battleAlias').value='';$('battleCharacterSelect').value='';$('battleSide').value='player';renderBattle();setStatus('Участник добавлен в бой.')}
+ catch(e){setStatus('Не удалось сохранить состав боя.',true)}
+}
+function removeBattleParticipant(id){
+ try{saveBattleParticipants(getBattleParticipants().filter(x=>x.id!==id));renderBattle();setStatus('Участник удалён из боя.')}
+ catch(e){setStatus('Не удалось изменить состав боя.',true)}
+}
+function updateHitResult(){
+ const participants=getBattleParticipants();
+ const ap=participants.find(p=>p.id===$('attackerSelect').value),tp=participants.find(p=>p.id===$('targetSelect').value);
+ const a=ap?battleEntry(ap.characterId):null,t=tp?battleEntry(tp.characterId):null;
+ if(!a||!t){$('hitResult').textContent='Выбери атакующего и цель.';return}
+ const attack=a.stats.attack,agility=t.stats.agility,difference=Math.max(0,attack-agility);
+ const threshold=Math.max(2,10-Math.floor(difference/20));
+ $('hitResult').innerHTML=`Атака атакующего: <strong>${fmt(attack)}</strong><br>Ловкость цели: <strong>${fmt(agility)}</strong><br>Разница (с учётом нижней границы 0): <strong>${fmt(difference)}</strong><br>Требуемый бросок: <strong>${threshold}+</strong>`;
+}
+let calcExpression='',calcJustEvaluated=false;
+function calcPretty(value){
+ if(!Number.isFinite(value))return 'Ошибка';
+ const rounded=Number(value.toPrecision(12));
+ return String(rounded).replace('.',',');
+}
+function calcEvaluate(expression){
+ const tokens=expression.match(/(?:\d+\.?\d*|\.\d+)|[+*/-]/g);
+ if(!tokens||tokens.join('')!==expression.replace(/,/g,'.').replace(/\s/g,''))throw new Error('Некорректное выражение');
+ let pos=0;
+ function factor(){
+  const t=tokens[pos++];
+  if(t==='+')return factor();
+  if(t==='-')return -factor();
+  if(!t||! /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(t))throw new Error('Некорректное выражение');
+  return Number(t);
+ }
+ function term(){let v=factor();while(tokens[pos]==='*'||tokens[pos]==='/'){const op=tokens[pos++],r=factor();if(op==='/'&&r===0)throw new Error('Деление на ноль');v=op==='*'?v*r:v/r;}return v;}
+ function expr(){let v=term();while(tokens[pos]==='+'||tokens[pos]==='-'){const op=tokens[pos++],r=term();v=op==='+'?v+r:v-r;}return v;}
+ const result=expr();if(pos!==tokens.length||!Number.isFinite(result))throw new Error('Ошибка');return result;
+}
+function renderPhoneCalc(preview=true){
+ $('calcExpression').textContent=calcExpression.replace(/\*/g,'×').replace(/\//g,'÷').replace(/\./g,',');
+ if(!calcExpression){$('calcResult').textContent='0';return;}
+ try{$('calcResult').textContent=calcPretty(calcEvaluate(calcExpression));}
+ catch(e){$('calcResult').textContent=preview?'…':'Ошибка';}
+}
+function calcPress(key){
+ if(key==='clear'){calcExpression='';calcJustEvaluated=false;renderPhoneCalc();return;}
+ if(key==='backspace'){calcExpression=calcExpression.slice(0,-1);calcJustEvaluated=false;renderPhoneCalc();return;}
+ if(key==='copy'){copyCalcResult();return;}
+ if(key==='equals'){
+  try{const result=calcEvaluate(calcExpression);calcExpression=String(Number(result.toPrecision(12)));calcJustEvaluated=true;renderPhoneCalc();}
+  catch(e){$('calcResult').textContent='Ошибка';}
+  return;
+ }
+ if(key==='percent'){
+  const m=calcExpression.match(/(\d*\.?\d+)$/);if(!m)return;
+  const start=m.index,number=Number(m[1]);
+  const before=calcExpression.slice(0,start),opMatch=before.match(/([+\-])$/);
+  let replacement=number/100;
+  if(opMatch){const left=before.slice(0,-1);try{replacement=calcEvaluate(left)*number/100;}catch(e){}}
+  calcExpression=before+String(Number(replacement.toPrecision(12)));calcJustEvaluated=false;renderPhoneCalc();return;
+ }
+ if('0123456789.'.includes(key)){
+  if(calcJustEvaluated){calcExpression='';calcJustEvaluated=false;}
+  if(key==='.'){
+   const last=calcExpression.split(/[+\-*/]/).pop();if(last.includes('.'))return;
+   if(!last)calcExpression+='0';
+  }
+  calcExpression+=key;renderPhoneCalc();return;
+ }
+ if('+-*/'.includes(key)){
+  if(!calcExpression&&key!=='-')return;
+  if(/[+\-*/]$/.test(calcExpression))calcExpression=calcExpression.slice(0,-1);
+  else if(calcJustEvaluated)calcJustEvaluated=false;
+  calcExpression+=key;renderPhoneCalc();
+ }
+}
+async function copyCalcResult(){
+ const value=$('calcResult').textContent;
+ if(!value||['0','…','Ошибка'].includes(value)&&!calcExpression){setStatus('Нет результата для копирования.',true);return}
+ try{await navigator.clipboard.writeText(value.replace(',','.'));setStatus('Результат скопирован.');}
+ catch(e){setStatus('Браузер не разрешил копирование.',true);}
+}
+
 function renderPctRows(){
  $('pctRows').innerHTML=STATS.map(st=>`<div class="stat-row"><div class="stat-name">${st.label}</div><div class="pct" data-base="${st.key}">—</div><div class="pct"><input type="number" step="any" data-kind="racePct" data-stat="${st.key}" aria-label="${st.label}: раса %"></div><div class="pct"><input type="number" step="any" data-kind="classPct" data-stat="${st.key}" aria-label="${st.label}: профессия %"></div><div class="pct" id="combined-${st.key}">100%</div></div>`).join('');
 }
@@ -354,7 +690,7 @@ function getSavedList(){
 function writeSavedList(list){writeJSON(KEYS.list,list.map(x=>({id:x.id,name:x.name,state:x.state})))}
 function saveCharacter(){
  syncSimpleFields();const name=state.name.trim()||'Без имени';
- try{const list=getSavedList(),id=activeId||uid('char'),next=list.filter(x=>x.id!==id);next.push({id,name,state:clone(state)});writeSavedList(next);activeId=id;renderSavedList();setStatus('Персонаж сохранён.')}
+ try{const list=getSavedList(),id=activeId||uid('char'),next=list.filter(x=>x.id!==id);next.push({id,name,state:clone(state)});writeSavedList(next);activeId=id;renderSavedList();renderBattle();setStatus('Персонаж сохранён.')}
  catch(e){setStatus('Ошибка сохранения персонажа. Проверьте память браузера.',true)}
 }
 function renderSavedList(){
@@ -362,7 +698,7 @@ function renderSavedList(){
  $('savedList').innerHTML=list.length?list.map(item=>`<div class="saved-item"><div style="min-width:0"><div class="saved-name">${esc(item.name)}</div><div class="saved-meta">Уровень ${item.state.level}</div></div><div class="actions"><button class="small" data-load="${esc(item.id)}">Загрузить</button><button class="danger small" data-delete="${esc(item.id)}">×</button></div></div>`).join(''):'<div class="empty">Сохранённых персонажей пока нет.</div>';
 }
 function loadCharacter(id){const item=getSavedList().find(x=>x.id===id);if(!item)return;state=normalizeState(item.state);activeId=id;fillForm();persistCurrent();$('savedModal').classList.remove('open');setStatus('Персонаж загружен.')}
-function deleteCharacter(id){try{writeSavedList(getSavedList().filter(x=>x.id!==id));if(activeId===id)activeId=null;renderSavedList();setStatus('Персонаж удалён.')}catch(e){setStatus('Не удалось удалить персонажа.',true)}}
+function deleteCharacter(id){try{writeSavedList(getSavedList().filter(x=>x.id!==id));if(activeId===id)activeId=null;renderSavedList();renderBattle();setStatus('Персонаж удалён.')}catch(e){setStatus('Не удалось удалить персонажа.',true)}}
 
 function renderTemplateSelects(){
  const races=getTemplates(KEYS.raceTemplates,'race'),classes=getTemplates(KEYS.classTemplates,'class');
@@ -418,6 +754,7 @@ function deleteTemplate(type,id){const key=type==='race'?KEYS.raceTemplates:KEYS
 renderPctRows();
 // Всегда начинаем с пустого нового персонажа. Старый локальный черновик не подставляется автоматически.
 fillForm();
+renderBattle();
 
 document.addEventListener('input',e=>{
  const t=e.target;
@@ -452,14 +789,35 @@ $('libraryModal').addEventListener('click',e=>{if(e.target===$('libraryModal'))$
 
 $('githubConnectBtn').addEventListener('click',async()=>{
  const entered=$('githubToken').value.trim();
- if(entered){localStorage.setItem(GITHUB.tokenKey,entered)}
- if(!githubToken()){setStatus('Вставь GitHub-токен в поле выше.',true);return}
- $('githubConnectBtn').disabled=true;$('githubConnectBtn').textContent='Подключение…';
- try{await loadFromGitHub()}catch(e){setGithubState('Ошибка подключения',true);setStatus('Не удалось подключиться к GitHub: '+e.message,true)}
- finally{$('githubConnectBtn').disabled=false;$('githubConnectBtn').textContent='Подключить / загрузить'}
+ if(entered){localStorage.setItem(GITHUB.tokenKey,entered);$('githubSaveBtn').hidden=false}
+ $('githubConnectBtn').disabled=true;$('githubConnectBtn').textContent='Загрузка…';
+ try{await loadFromGitHub()}catch(e){setGithubState('Ошибка загрузки',true);setStatus('Не удалось загрузить данные из GitHub: '+e.message,true)}
+ finally{$('githubConnectBtn').disabled=false;$('githubConnectBtn').textContent='Загрузить общую базу'}
 });
 $('githubSaveBtn').addEventListener('click',saveToGitHub);
+$('addBattleParticipantBtn').addEventListener('click',addBattleParticipant);
+$('attackerSelect').addEventListener('change',updateHitResult);
+$('targetSelect').addEventListener('change',updateHitResult);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-remove-battle]');if(b)removeBattleParticipant(b.dataset.removeBattle)});
+document.querySelectorAll('[data-calc]').forEach(button=>button.addEventListener('click',()=>calcPress(button.dataset.calc)));
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,textarea,select'))return;
+ if('0123456789'.includes(e.key))calcPress(e.key);
+ else if(e.key==='.'||e.key===',')calcPress('.');
+ else if(['+','-','*','/'].includes(e.key))calcPress(e.key);
+ else if(e.key==='Enter'||e.key==='='){e.preventDefault();calcPress('equals');}
+ else if(e.key==='Backspace')calcPress('backspace');
+ else if(e.key==='Escape')calcPress('clear');
+});
+$('copyCalcBtn').addEventListener('click',copyCalcResult);
+$('sessionNotes').value=localStorage.getItem(KEYS.notes)||'';
+$('sessionNotes').addEventListener('input',()=>{try{localStorage.setItem(KEYS.notes,$('sessionNotes').value)}catch(e){setStatus('Не удалось сохранить заметки.',true)}});
+$('clearNotesBtn').addEventListener('click',()=>{if(!confirm('Очистить заметки сессии?'))return;$('sessionNotes').value='';localStorage.removeItem(KEYS.notes)});
+
+$('githubSaveBtn').hidden=!githubToken();
+$('githubToken').addEventListener('input',()=>{$('githubSaveBtn').hidden=!$('githubToken').value.trim()&&!githubToken()});
 if(githubToken()){
+ $('githubSaveBtn').hidden=false;
  setGithubState('Токен сохранён · проверка…');
  loadFromGitHub().catch(e=>{setGithubState('Не удалось подключиться',true);setStatus('GitHub: '+e.message,true)});
 }
