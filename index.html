@@ -345,6 +345,19 @@ button.danger{
     <div class="inline-actions"><button id="addEffectBtn" class="small">＋ Применить эффект</button></div>
     <div class="note">Процент рассчитывается от выбранной основы в момент наложения и фиксируется на весь срок эффекта. Для барьера: процент от текущего или максимального HP + дополнительный запас. Все результаты округляются вверх.</div>
    </details>
+   <details class="library-section"><summary>⏳ Периодические эффекты · горение, яд, регенерация</summary>
+    <div class="grid" style="margin-top:10px">
+     <div class="field"><label for="periodicParticipant">Участник</label><select id="periodicParticipant"><option value="">Выбрать участника...</option></select></div>
+     <div class="field"><label for="periodicName">Название эффекта</label><input id="periodicName" placeholder="Горение, яд, благословение"></div>
+     <div class="field"><label for="periodicAction">Действие в конце поста</label><select id="periodicAction"><option value="damage">🔥 Нанести урон</option><option value="heal">💚 Восстановить HP</option></select></div>
+     <div class="field"><label for="periodicBasis">Основа расчёта</label><select id="periodicBasis"><option value="current">Текущее HP на момент срабатывания</option><option value="max">Максимальное HP</option></select></div>
+     <div class="field"><label for="periodicMode">Тип значения</label><select id="periodicMode"><option value="pct">Процент (%)</option><option value="flat">Фиксированное число</option></select></div>
+     <div class="field"><label for="periodicValue">Урон / лечение за пост</label><input id="periodicValue" type="number" min="0" value="5" step="1"></div>
+     <div class="field"><label for="periodicDuration">Длительность (постов, 0 — бесконечно)</label><input id="periodicDuration" type="number" min="0" value="3" step="1"></div>
+    </div>
+    <div class="inline-actions"><button id="addPeriodicBtn" class="small">＋ Добавить периодический эффект</button></div>
+    <div class="note">Эффект срабатывает при нажатии «Завершить пост» у участника. Процент пересчитывается при каждом срабатывании: от текущего или максимального HP. Урон сначала расходует барьер; лечение восстанавливает HP, но не выше максимума. Результаты округляются вверх.</div>
+   </details>
    <details class="library-section"><summary>🎯 Проверка попадания</summary>
     <div class="grid" style="margin-top:10px">
      <div class="field"><label for="attackerSelect">Атакующий</label><select id="attackerSelect"><option value="">Выбрать атакующего...</option></select></div>
@@ -600,7 +613,7 @@ function getBattleParticipants(){
   id:String(x.id),characterId:String(x.characterId||x.id),alias:String(x.alias||''),side:x.side==='enemy'?'enemy':'player',
   currentHp:Number.isFinite(Number(x.currentHp))?Math.ceil(Number(x.currentHp)-1e-9):null,
   currentStats:x.currentStats&&typeof x.currentStats==='object'?{attack:Math.ceil(num(x.currentStats.attack,NaN)-1e-9),magic:Math.ceil(num(x.currentStats.magic,NaN)-1e-9),agility:Math.ceil(num(x.currentStats.agility,NaN)-1e-9)}:null,
-  effects:Array.isArray(x.effects)?x.effects.map(e=>({id:String(e.id||uid('effect')),name:String(e.name||'Эффект'),stat:['hp','attack','magic','agility','all','barrier'].includes(e.stat)?e.stat:'agility',mode:e.mode==='flat'?'flat':'pct',basis:e.basis==='current'?'current':'max',value:num(e.value,0),amount:e.amount!==null&&e.amount!==undefined&&Number.isFinite(Number(e.amount))?Math.ceil(Number(e.amount)-1e-9):null,amounts:e.amounts&&typeof e.amounts==='object'?e.amounts:null,barrierCurrent:Number.isFinite(Number(e.barrierCurrent))?Math.max(0,Math.ceil(Number(e.barrierCurrent)-1e-9)):0,barrierMax:Number.isFinite(Number(e.barrierMax))?Math.max(0,Math.ceil(Number(e.barrierMax)-1e-9)):0,remaining:Math.floor(num(e.remaining,-1))})):[]
+  effects:Array.isArray(x.effects)?x.effects.map(e=>({id:String(e.id||uid('effect')),name:String(e.name||'Эффект'),type:e.type==='periodic'?'periodic':'stat',action:e.action==='heal'?'heal':'damage',stat:e.type==='periodic'?'periodic':(['hp','attack','magic','agility','all','barrier'].includes(e.stat)?e.stat:'agility'),mode:e.mode==='flat'?'flat':'pct',basis:e.basis==='current'?'current':'max',value:Math.max(0,num(e.value,0)),amount:e.amount!==null&&e.amount!==undefined&&Number.isFinite(Number(e.amount))?Math.ceil(Number(e.amount)-1e-9):null,amounts:e.amounts&&typeof e.amounts==='object'?e.amounts:null,barrierCurrent:Number.isFinite(Number(e.barrierCurrent))?Math.max(0,Math.ceil(Number(e.barrierCurrent)-1e-9)):0,barrierMax:Number.isFinite(Number(e.barrierMax))?Math.max(0,Math.ceil(Number(e.barrierMax)-1e-9)):0,remaining:Math.floor(num(e.remaining,-1))})):[]
  }));
 }
 function saveBattleParticipants(list){writeJSON(KEYS.battle,list)}
@@ -645,7 +658,7 @@ function renderBattle(){
   const stats=battleStats(p,entry),maxHp=stats.hp;
   if(p.currentHp===null)p.currentHp=maxHp;
   p.currentHp=Math.max(0,Math.min(maxHp,p.currentHp));const shownHp=battleCurrentHp(p,entry);
-  const effects=p.effects.length?p.effects.map(e=>{const isBarrier=e.stat==='barrier';const description=isBarrier?`🛡️ ${fmt(e.barrierCurrent)} / ${fmt(e.barrierMax)} ОБ`:`${e.stat==='all'?'Все характеристики':({hp:'текущие HP',attack:'Атака',magic:'Магия',agility:'Ловкость'}[e.stat])} · ${e.value>0?'+':''}${fmt(e.value)}${e.mode==='pct'?'%':''} от ${e.basis==='current'?'текущего':'максимума'}`;return `<div class="effect-row"><span><b>${esc(e.name)}</b> · ${description} · ${e.remaining>0?e.remaining+' пост.':'∞'}</span><button class="danger small" data-remove-effect="${esc(p.id)}" data-effect-id="${esc(e.id)}">×</button></div>`}).join(''):'<div class="note">Активных эффектов нет.</div>';
+  const effects=p.effects.length?p.effects.map(e=>{let description;if(e.type==='periodic'){description=`${e.action==='heal'?'💚 Лечение':'🔥 Урон'} · ${e.mode==='pct'?fmt(e.value)+'%':' '+fmt(e.value)} от ${e.basis==='current'?'текущего':'максимального'} HP за пост`;}else if(e.stat==='barrier'){description=`🛡️ ${fmt(e.barrierCurrent)} / ${fmt(e.barrierMax)} ОБ`;}else{description=`${e.stat==='all'?'Все характеристики':({hp:'текущие HP',attack:'Атака',magic:'Магия',agility:'Ловкость'}[e.stat])} · ${e.value>0?'+':''}${fmt(e.value)}${e.mode==='pct'?'%':''} от ${e.basis==='current'?'текущего':'максимума'}`;}return `<div class="effect-row"><span><b>${esc(e.name)}</b> · ${description} · ${e.remaining>0?e.remaining+' пост.':'∞'}</span><button class="danger small" data-remove-effect="${esc(p.id)}" data-effect-id="${esc(e.id)}">×</button></div>`}).join(''):'<div class="note">Активных эффектов нет.</div>';
   return `<article class="battle-participant side-${p.side}"><div class="battle-participant-top"><strong>${p.side==='enemy'?'👹':'🛡️'} ${esc(p.alias||entry.name)}</strong><button class="danger small" data-remove-battle="${esc(p.id)}">Убрать</button></div><div class="battle-participant-meta">${p.side==='enemy'?'Враги':'Игроки'} · ур. ${entry.state.level}</div>
    <div class="battle-stat-grid"><span>❤️ HP <b><button type="button" class="stat-edit" data-edit-stat="hp" data-id="${esc(p.id)}" title="Нажми, чтобы изменить текущее HP">${fmt(shownHp)}</button> / ${fmt(maxHp)}</b></span><span>⚔️ Атака <b><button type="button" class="stat-edit" data-edit-stat="attack" data-id="${esc(p.id)}" title="Нажми, чтобы изменить текущую атаку">${fmt(stats.attack)}</button> / ${fmt(entry.baseStats.attack)}</b></span><span>✨ Магия <b><button type="button" class="stat-edit" data-edit-stat="magic" data-id="${esc(p.id)}" title="Нажми, чтобы изменить текущую магию">${fmt(stats.magic)}</button> / ${fmt(entry.baseStats.magic)}</b></span><span>🪽 Ловкость <b><button type="button" class="stat-edit" data-edit-stat="agility" data-id="${esc(p.id)}" title="Нажми, чтобы изменить текущую ловкость">${fmt(stats.agility)}</button> / ${fmt(entry.baseStats.agility)}</b></span></div>
    <div class="note" style="margin-top:7px">🛡️ Текущий барьер: <strong>${fmt(p.effects.filter(x=>x.stat==='barrier').reduce((sum,x)=>sum+x.barrierCurrent,0))} ОБ</strong></div>
@@ -656,11 +669,12 @@ function renderBattle(){
  saveBattleParticipants(participants);
  $('battleParticipants').innerHTML=rows||'<div class="empty">Участники боя пока не добавлены.</div>';
  const options=participants.map(p=>{const e=battleEntry(p.characterId);return e?`<option value="${esc(p.id)}">${esc(p.alias||e.name)} · ${p.side==='enemy'?'👹 враг':'🛡️ игрок'}</option>`:''}).join('');
- const old={attacker:$('attackerSelect').value,target:$('targetSelect').value,effect:$('effectParticipant').value,damageAttacker:$('damageAttacker').value,damageTarget:$('damageTarget').value};
- for(const id of ['attackerSelect','targetSelect','effectParticipant','damageAttacker','damageTarget'])$(id).innerHTML='<option value="">Выбрать участника...</option>'+options;
+ const old={attacker:$('attackerSelect').value,target:$('targetSelect').value,effect:$('effectParticipant').value,periodic:$('periodicParticipant')?.value,damageAttacker:$('damageAttacker').value,damageTarget:$('damageTarget').value};
+ for(const id of ['attackerSelect','targetSelect','effectParticipant','periodicParticipant','damageAttacker','damageTarget'])$(id).innerHTML='<option value="">Выбрать участника...</option>'+options;
  if(participants.some(p=>p.id===old.attacker))$('attackerSelect').value=old.attacker;
  if(participants.some(p=>p.id===old.target))$('targetSelect').value=old.target;
  if(participants.some(p=>p.id===old.effect))$('effectParticipant').value=old.effect;
+ if(participants.some(p=>p.id===old.periodic))$('periodicParticipant').value=old.periodic;
  if(participants.some(p=>p.id===old.damageAttacker))$('damageAttacker').value=old.damageAttacker;
  if(participants.some(p=>p.id===old.damageTarget))$('damageTarget').value=old.damageTarget;
  updateHitResult();updateSkillDamage();
@@ -694,6 +708,32 @@ function addBattleEffect(){
   p.effects.push(effect);
  });
  $('effectName').value='';setStatus(stat==='barrier'?'Барьер наложен.':'Эффект применён: значение рассчитано от выбранной основы.');
+}
+
+function addPeriodicEffect(){
+ const id=$('periodicParticipant').value,name=$('periodicName').value.trim(),value=num($('periodicValue').value,NaN),duration=Math.max(0,Math.floor(num($('periodicDuration').value,0)));
+ if(!id||!name||!Number.isFinite(value)||value<0){setStatus('Выбери участника, название и неотрицательное значение периодического эффекта.',true);return;}
+ const action=$('periodicAction').value==='heal'?'heal':'damage',basis=$('periodicBasis').value==='current'?'current':'max',mode=$('periodicMode').value==='flat'?'flat':'pct';
+ mutateBattleParticipant(id,p=>{p.effects.push({id:uid('periodic'),type:'periodic',stat:'periodic',name,action,basis,mode,value,remaining:duration===0?-1:duration});});
+ $('periodicName').value='';setStatus(action==='heal'?'Периодическое лечение добавлено.':'Периодический урон добавлен.');
+}
+function triggerPeriodicEffects(participant,entry){
+ let totalDamage=0,totalHeal=0,absorbed=0,passed=0;
+ for(const effect of participant.effects.filter(e=>e.type==='periodic')){
+  const reference=effect.basis==='current'?(participant.currentHp??entry.baseStats.hp):entry.baseStats.hp;
+  const amount=Math.max(0,Math.ceil((effect.mode==='flat'?effect.value:reference*effect.value/100)-1e-9));
+  if(effect.action==='heal'){
+   const before=participant.currentHp??entry.baseStats.hp,maximum=battleStats(participant,entry).hp;
+   participant.currentHp=Math.min(maximum,before+amount);totalHeal+=participant.currentHp-before;
+  }else{
+   let incoming=amount;
+   for(const shield of participant.effects.filter(x=>x.stat==='barrier'&&x.barrierCurrent>0)){
+    const taken=Math.min(shield.barrierCurrent,incoming);shield.barrierCurrent=Math.max(0,shield.barrierCurrent-taken);incoming-=taken;absorbed+=taken;if(incoming<=0)break;
+   }
+   const before=participant.currentHp??entry.baseStats.hp;participant.currentHp=Math.max(0,before-incoming);const actual=before-participant.currentHp;totalDamage+=amount;passed+=actual;
+  }
+ }
+ return {totalDamage,totalHeal,absorbed,passed};
 }
 
 function updateHitResult(){
@@ -737,7 +777,7 @@ function battleClick(e){
  const remove=e.target.closest('[data-remove-battle]');if(remove){removeBattleParticipant(remove.dataset.removeBattle);return}
  const removeEffect=e.target.closest('[data-remove-effect]');if(removeEffect){mutateBattleParticipant(removeEffect.dataset.removeEffect,p=>p.effects=p.effects.filter(x=>x.id!==removeEffect.dataset.effectId));return}
  const hp=e.target.closest('[data-hp-action]');if(hp){const id=hp.dataset.id,field=document.querySelector(`[data-hp-amount="${CSS.escape(id)}"]`),amount=Math.max(0,Math.ceil(num(field?.value,0)-1e-9));if(hp.dataset.hpAction==='damage'){const outcome=applyDamageToParticipant(id,amount);setStatus(`Урон: ${fmt(amount)}. Барьер поглотил ${fmt(outcome.absorbed)}, по HP прошло ${fmt(outcome.passed)}.`);}else mutateBattleParticipant(id,p=>{const entry=battleEntry(p.characterId);if(!entry)return;const max=entry.baseStats.hp;if(hp.dataset.hpAction==='full')p.currentHp=max;else p.currentHp=Math.min(max,(p.currentHp??max)+amount);});return}
- const end=e.target.closest('[data-end-post]');if(end){mutateBattleParticipant(end.dataset.endPost,p=>{p.effects=p.effects.map(x=>({...x,remaining:x.remaining>0?x.remaining-1:x.remaining})).filter(x=>x.remaining!==0);});setStatus('Пост завершён: длительность эффектов обновлена.');}
+ const end=e.target.closest('[data-end-post]');if(end){let result={totalDamage:0,totalHeal:0,absorbed:0,passed:0};mutateBattleParticipant(end.dataset.endPost,p=>{const entry=battleEntry(p.characterId);if(!entry)return;result=triggerPeriodicEffects(p,entry);p.effects=p.effects.map(x=>({...x,remaining:x.remaining>0?x.remaining-1:x.remaining})).filter(x=>x.remaining!==0);});const parts=[];if(result.totalDamage)parts.push(`периодический урон ${fmt(result.totalDamage)} (барьер поглотил ${fmt(result.absorbed)}, HP потеряно ${fmt(result.passed)})`);if(result.totalHeal)parts.push(`восстановлено ${fmt(result.totalHeal)} HP`);setStatus('Пост завершён. '+(parts.length?parts.join('; ')+'.':'Периодических срабатываний нет.')+' Длительность эффектов обновлена.');}
 }
 let calcExpression='',calcJustEvaluated=false;
 function calcPretty(value){
@@ -946,6 +986,7 @@ $('githubConnectBtn').addEventListener('click',async()=>{
 $('githubSaveBtn').addEventListener('click',saveToGitHub);
 $('addBattleParticipantBtn').addEventListener('click',addBattleParticipant);
 $('addEffectBtn').addEventListener('click',addBattleEffect);
+$('addPeriodicBtn').addEventListener('click',addPeriodicEffect);
 $('battleParticipants').addEventListener('click',battleClick);
 $('clearBattleBtn').addEventListener('click',()=>{if(confirm('Сбросить всех участников и эффекты текущего боя?')){saveBattleParticipants([]);renderBattle();setStatus('Боевой режим сброшен.')}});
 $('attackerSelect').addEventListener('change',updateHitResult);
