@@ -252,6 +252,9 @@ button.danger{
 .collapsible-card[open]>summary{border-bottom:1px solid var(--line)}
 .collapsible-card>.collapse-content{padding:14px 16px 16px}
 @media(max-width:560px){.collapsible-card>summary{padding:13px 12px}.collapsible-card>.collapse-content{padding:12px}}
+
+.skill-list{display:grid;gap:7px;margin-top:8px}.skill-item{border:1px solid var(--line);border-radius:10px;padding:9px;background:#090d1c66}.skill-item .skill-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.skill-meta{font-size:11px;color:var(--muted);margin-top:4px}.battle-log{display:grid;gap:5px;max-height:300px;overflow:auto}.battle-log-item{font-size:12px;padding:7px 9px;border-left:3px solid var(--gold);background:#090d1c66;border-radius:5px}.battle-log-time{color:var(--muted);font-size:10px;margin-right:6px}
+
 </style>
 </head>
 <body>
@@ -310,6 +313,24 @@ button.danger{
  <div id="equipmentList"></div>
 </div></details>
 
+<details class="card collapsible-card" id="skillsSection"><summary>Навыки, способности и магия</summary><div class="collapse-content">
+ <div class="note">Создавай навыки здесь, сохраняй их в библиотеку и назначай текущему персонажу. Назначенные навыки сохраняются вместе с персонажем.</div>
+ <div class="grid" style="margin-top:10px">
+  <div class="field"><label for="skillName">Название навыка</label><input id="skillName" placeholder="Огненный шар"></div>
+  <div class="field"><label for="skillType">Тип</label><select id="skillType"><option value="physical">Физический</option><option value="magic">Магический</option><option value="defense">Защитный</option><option value="support">Поддерживающий</option></select></div>
+  <div class="field"><label for="skillSource">Источник силы</label><select id="skillSource"><option value="attack">Текущая атака</option><option value="magic">Текущая магия</option><option value="fixed">Фиксированный урон</option><option value="none">Без урона</option></select></div>
+  <div class="field"><label for="skillPercent">Множитель урона (%)</label><input id="skillPercent" type="number" min="0" step="1" value="100"></div>
+  <div class="field"><label for="skillHits">Количество ударов</label><input id="skillHits" type="number" min="1" step="1" value="1"></div>
+  <div class="field"><label for="skillFixed">Фиксированный урон</label><input id="skillFixed" type="number" min="0" step="1" value="0"></div>
+  <div class="field"><label for="skillCooldown">КД (постов)</label><input id="skillCooldown" type="number" min="0" step="1" value="0"></div>
+  <div class="field"><label for="skillDuration">ВД — время действия (постов; 0 — мгновенный навык)</label><input id="skillDuration" type="number" min="0" step="1" value="0"></div>
+ </div>
+ <div class="field" style="margin-top:9px"><label for="skillDescription">Описание / дополнительный эффект</label><textarea id="skillDescription" rows="2" placeholder="Например: накладывает горение на 3 поста"></textarea></div>
+ <div class="inline-actions"><button id="createSkillBtn" class="small">＋ Создать и добавить персонажу</button><button id="saveSkillLibraryBtn" class="small secondary">Сохранить в библиотеку</button></div>
+ <div class="library-section"><h3>Навыки текущего персонажа</h3><div id="characterSkillsList" class="skill-list"></div></div>
+ <div class="library-section"><h3>Библиотека навыков</h3><div id="skillLibraryList" class="skill-list"></div></div>
+</div></details>
+
 <details class="card collapsible-card" id="resultSection"><summary>Итоговые характеристики</summary><div class="collapse-content">
  
  <div id="resultGrid" class="result-grid"></div>
@@ -358,6 +379,16 @@ button.danger{
     <div class="inline-actions"><button id="addPeriodicBtn" class="small">＋ Добавить периодический эффект</button></div>
     <div class="note">Эффект срабатывает при нажатии «Завершить пост» у участника. Процент пересчитывается при каждом срабатывании: от текущего или максимального HP. Урон сначала расходует барьер; лечение восстанавливает HP, но не выше максимума. Результаты округляются вверх.</div>
    </details>
+   <details class="library-section" open><summary>✨ Навыки участников</summary>
+    <div class="grid" style="margin-top:10px">
+     <div class="field"><label for="battleSkillUser">Кто использует навык</label><select id="battleSkillUser"><option value="">Выбрать участника...</option></select></div>
+     <div class="field"><label for="battleSkillSelect">Навык</label><select id="battleSkillSelect"><option value="">Выбрать навык...</option></select></div>
+    </div>
+    <div id="battleSkillInfo" class="note">Выбери участника и доступный навык.</div>
+    <div class="field" style="margin-top:8px"><label for="battleSkillTarget">Цель навыка</label><select id="battleSkillTarget"><option value="">Выбрать цель...</option></select></div>
+    <div class="inline-actions"><button id="useBattleSkillBtn" class="small" disabled>Применить навык</button></div>
+    <div class="note">Если ВД больше 0, навык остаётся активным на указанное число постов, а КД начинается только после окончания ВД. Если ВД = 0, КД начинается сразу после применения. Счётчики обновляются при завершении поста владельца навыка.</div>
+   </details>
    <details class="library-section"><summary>🎯 Проверка попадания</summary>
     <div class="grid" style="margin-top:10px">
      <div class="field"><label for="attackerSelect">Атакующий</label><select id="attackerSelect"><option value="">Выбрать атакующего...</option></select></div>
@@ -379,6 +410,10 @@ button.danger{
     <div class="note">Формула: текущая атака или магия × процент навыка × количество ударов. Итог округляется вверх; барьеры цели поглощают урон раньше HP.</div>
    </details>
   </div>
+  <details class="library-section" id="battleLogSection" open><summary>📜 Журнал боя</summary>
+   <div class="inline-actions" style="margin:8px 0"><button id="copyBattleLogBtn" class="small secondary">Копировать журнал</button><button id="clearBattleLogBtn" class="small danger">Очистить журнал</button></div>
+   <div id="battleLog" class="battle-log"><div class="empty">События боя появятся здесь.</div></div>
+  </details>
  </div></details>
 
  <details class="card collapsible-card" id="calculatorSection"><summary>Калькулятор</summary><div class="collapse-content">
@@ -446,6 +481,7 @@ const KEYS={
  equipmentLibrary:'trpg_equipment_library',
  raceTemplates:'trpg_race_templates',
  classTemplates:'trpg_class_templates',
+ skillLibrary:'trpg_skill_library',battleLog:'trpg_battle_log',
  battle:'trpg_battle_state'
 };
 const STATS=[{key:'hp',label:'❤️ HP'},{key:'attack',label:'⚔️ Атака'},{key:'magic',label:'✨ Магия'},{key:'agility',label:'🪽 Ловкость'}];
@@ -453,7 +489,7 @@ const $=id=>document.getElementById(id);
 const num=(v,fallback=0)=>{const n=Number(v);return Number.isFinite(n)?n:fallback};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const uid=prefix=>prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
-const defaultState=()=>({name:'',level:1,raceName:'Человек',className:'',racePct:{hp:100,attack:100,magic:100,agility:100},classPct:{hp:100,attack:100,magic:100,agility:100},equipment:[]});
+const defaultState=()=>({name:'',level:1,raceName:'Человек',className:'',racePct:{hp:100,attack:100,magic:100,agility:100},classPct:{hp:100,attack:100,magic:100,agility:100},equipment:[],skills:[]});
 
 let state=defaultState(),activeId=null,saveTimer=null;
 const GITHUB={owner:'Flav1-pov',repo:'Trpg-calc',file:'trpg-data.json',tokenKey:'trpg_github_token'};
@@ -499,7 +535,8 @@ function collectRemoteData(){
   characters:getSavedList(),
   equipmentLibrary:getEquipmentLibrary(),
   raceTemplates:getTemplates(KEYS.raceTemplates,'race'),
-  classTemplates:getTemplates(KEYS.classTemplates,'class')
+  classTemplates:getTemplates(KEYS.classTemplates,'class'),
+  skillLibrary:getSkillLibrary()
  };
 }
 function applyRemoteData(data){
@@ -510,7 +547,8 @@ function applyRemoteData(data){
  if(Array.isArray(data.equipmentLibrary))writeJSON(KEYS.equipmentLibrary,data.equipmentLibrary.map(normalizeLibraryItem));
  if(Array.isArray(data.raceTemplates))writeJSON(KEYS.raceTemplates,data.raceTemplates.map(x=>normalizeTemplate(x,'race')));
  if(Array.isArray(data.classTemplates))writeJSON(KEYS.classTemplates,data.classTemplates.map(x=>normalizeTemplate(x,'class')));
- activeId=null;persistCurrent();fillForm();renderSavedList();renderLibrary();renderBattle();
+ if(Array.isArray(data.skillLibrary))writeJSON(KEYS.skillLibrary,data.skillLibrary.map(normalizeSkill));
+ activeId=null;persistCurrent();fillForm();renderSavedList();renderLibrary();renderSkillLists();renderBattle();
 }
 async function loadFromGitHub(){
  setGithubState('Загрузка…');
@@ -577,8 +615,22 @@ function normalizeState(raw){
  return {name:String(raw.name??raw.charName??''),level:Math.max(1,Math.floor(num(raw.level,1))),
  raceName:String(raw.raceName??raw.race?.name??(typeof raw.race==='string'?raw.race:'Человек')),
  className:String(raw.className??raw.class?.name??(typeof raw.class==='string'?raw.class:'')),
- racePct:normalizePct(race),classPct:normalizePct(klass),equipment:Array.isArray(eq)?eq.map(normalizeEquipmentItem):[]};
+ racePct:normalizePct(race),classPct:normalizePct(klass),equipment:Array.isArray(eq)?eq.map(normalizeEquipmentItem):[],skills:Array.isArray(raw.skills)?raw.skills.map(normalizeSkill):[]};
 }
+
+function normalizeSkill(x={}){return {id:String(x.id||uid('skill')),name:String(x.name||'Без названия'),type:['physical','magic','defense','support'].includes(x.type)?x.type:'physical',source:['attack','magic','fixed','none'].includes(x.source)?x.source:'attack',percent:Math.max(0,Math.ceil(num(x.percent,100)-1e-9)),hits:Math.max(1,Math.floor(num(x.hits,1))),fixed:Math.max(0,Math.ceil(num(x.fixed,0)-1e-9)),cooldown:Math.max(0,Math.floor(num(x.cooldown,0))),duration:Math.max(0,Math.floor(num(x.duration,0))),description:String(x.description||'')}}
+function getSkillLibrary(){const a=readJSON(KEYS.skillLibrary,[]);return Array.isArray(a)?a.map(normalizeSkill):[]}
+function addBattleLog(message){const log=readJSON(KEYS.battleLog,[]);log.unshift({id:uid('log'),time:new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),message:String(message)});writeJSON(KEYS.battleLog,log.slice(0,500));renderBattleLog()}
+function renderBattleLog(){const log=readJSON(KEYS.battleLog,[]);const el=$('battleLog');if(el)el.innerHTML=log.length?log.map(x=>`<div class="battle-log-item"><span class="battle-log-time">${esc(x.time||'')}</span>${esc(x.message)}</div>`).join(''):'<div class="empty">События боя появятся здесь.</div>'}
+function skillSummary(sk){const src=sk.source==='attack'?'атака':sk.source==='magic'?'магия':sk.source==='fixed'?'фиксированный урон':'без урона';return `${src}${sk.source==='fixed'?' '+fmt(sk.fixed):sk.source==='none'?'':` · ${fmt(sk.percent)}% × ${sk.hits}`} · КД ${sk.cooldown} пост. · ВД ${sk.duration||'—'}`}
+function renderSkillLists(){
+ const assigned=$('characterSkillsList'),library=$('skillLibraryList');if(!assigned||!library)return;
+ assigned.innerHTML=state.skills.length?state.skills.map((sk,i)=>`<div class="skill-item"><div class="skill-head"><b>${esc(sk.name)}</b><button class="danger small" data-remove-char-skill="${i}">Убрать</button></div><div class="skill-meta">${esc(skillSummary(sk))}</div>${sk.description?`<div class="note">${esc(sk.description)}</div>`:''}</div>`).join(''):'<div class="empty">У персонажа пока нет навыков.</div>';
+ const lib=getSkillLibrary();library.innerHTML=lib.length?lib.map(sk=>`<div class="skill-item"><div class="skill-head"><b>${esc(sk.name)}</b><div class="actions"><button class="small" data-add-library-skill="${esc(sk.id)}">Добавить</button><button class="danger small" data-delete-library-skill="${esc(sk.id)}">×</button></div></div><div class="skill-meta">${esc(skillSummary(sk))}</div>${sk.description?`<div class="note">${esc(sk.description)}</div>`:''}</div>`).join(''):'<div class="empty">Библиотека навыков пуста.</div>';
+}
+function readSkillForm(){return normalizeSkill({id:uid('skill'),name:$('skillName').value.trim(),type:$('skillType').value,source:$('skillSource').value,percent:$('skillPercent').value,hits:$('skillHits').value,fixed:$('skillFixed').value,cooldown:$('skillCooldown').value,duration:$('skillDuration').value,description:$('skillDescription').value.trim()})}
+function createCharacterSkill(saveLibrary=false){const sk=readSkillForm();if(!sk.name){setStatus('Укажи название навыка.',true);return}state.skills.push(sk);if(saveLibrary){const lib=getSkillLibrary();lib.push({...sk,id:uid('skilllib')});writeJSON(KEYS.skillLibrary,lib)}renderSkillLists();scheduleDraftSave();setStatus('Навык добавлен персонажу'+(saveLibrary?' и сохранён в библиотеку.':'.'));}
+
 function normalizeLibraryItem(x){return {id:String(x.id||uid('item')),item:normalizeEquipmentItem(x.item||x)}}
 function normalizeTemplate(x,type){return {id:String(x.id||uid(type)),name:String(x.name||x.templateName||'Без названия'),pct:normalizePct(x.pct||x[type+'Pct']||{})}}
 function getEquipmentLibrary(){const a=readJSON(KEYS.equipmentLibrary,[]);return Array.isArray(a)?a.map(normalizeLibraryItem):[]}
@@ -613,6 +665,7 @@ function getBattleParticipants(){
   id:String(x.id),characterId:String(x.characterId||x.id),alias:String(x.alias||''),side:x.side==='enemy'?'enemy':'player',
   currentHp:Number.isFinite(Number(x.currentHp))?Math.ceil(Number(x.currentHp)-1e-9):null,
   currentStats:x.currentStats&&typeof x.currentStats==='object'?{attack:Math.ceil(num(x.currentStats.attack,NaN)-1e-9),magic:Math.ceil(num(x.currentStats.magic,NaN)-1e-9),agility:Math.ceil(num(x.currentStats.agility,NaN)-1e-9)}:null,
+  skills:Array.isArray(x.skills)?x.skills.map(z=>{const activeRemaining=Math.max(0,Math.floor(num(z.activeRemaining,0)));return {skill:normalizeSkill(z.skill||z),cooldownRemaining:activeRemaining>0?0:Math.max(0,Math.floor(num(z.cooldownRemaining,0))),activeRemaining};}):[],
   effects:Array.isArray(x.effects)?x.effects.map(e=>({id:String(e.id||uid('effect')),name:String(e.name||'Эффект'),type:e.type==='periodic'?'periodic':'stat',action:e.action==='heal'?'heal':'damage',stat:e.type==='periodic'?'periodic':(['hp','attack','magic','agility','all','barrier'].includes(e.stat)?e.stat:'agility'),mode:e.mode==='flat'?'flat':'pct',basis:e.basis==='current'?'current':'max',value:Math.max(0,num(e.value,0)),amount:e.amount!==null&&e.amount!==undefined&&Number.isFinite(Number(e.amount))?Math.ceil(Number(e.amount)-1e-9):null,amounts:e.amounts&&typeof e.amounts==='object'?e.amounts:null,barrierCurrent:Number.isFinite(Number(e.barrierCurrent))?Math.max(0,Math.ceil(Number(e.barrierCurrent)-1e-9)):0,barrierMax:Number.isFinite(Number(e.barrierMax))?Math.max(0,Math.ceil(Number(e.barrierMax)-1e-9)):0,remaining:Math.floor(num(e.remaining,-1))})):[]
  }));
 }
@@ -646,7 +699,7 @@ function resolveEffectAmount(reference,mode,value){return mode==='flat'?Math.cei
 function applyDamageToParticipant(id,amount){
  let absorbed=0,passed=0;
  mutateBattleParticipant(id,p=>{const entry=battleEntry(p.characterId);if(!entry)return;let incoming=Math.max(0,Math.ceil(amount-1e-9));for(const shield of p.effects.filter(x=>x.stat==='barrier'&&x.barrierCurrent>0)){const taken=Math.min(shield.barrierCurrent,incoming);shield.barrierCurrent=Math.max(0,shield.barrierCurrent-taken);incoming-=taken;absorbed+=taken;if(incoming<=0)break;}passed=incoming;p.currentHp=Math.max(0,(p.currentHp??entry.baseStats.hp)-incoming);});
- return {absorbed,passed,total:Math.max(0,Math.ceil(amount-1e-9))};
+ const t=getBattleParticipants().find(x=>x.id===id),te=t?battleEntry(t.characterId):null;if(t&&te)addBattleLog(`${t.alias||te.name} получил(а) ${fmt(Math.max(0,Math.ceil(amount-1e-9)))} урона (барьер поглотил ${fmt(absorbed)}, HP потеряно ${fmt(passed)}).`);return {absorbed,passed,total:Math.max(0,Math.ceil(amount-1e-9))};
 }
 
 function renderBattle(){
@@ -661,7 +714,7 @@ function renderBattle(){
   const effects=p.effects.length?p.effects.map(e=>{let description;if(e.type==='periodic'){description=`${e.action==='heal'?'💚 Лечение':'🔥 Урон'} · ${e.mode==='pct'?fmt(e.value)+'%':' '+fmt(e.value)} от ${e.basis==='current'?'текущего':'максимального'} HP за пост`;}else if(e.stat==='barrier'){description=`🛡️ ${fmt(e.barrierCurrent)} / ${fmt(e.barrierMax)} ОБ`;}else{description=`${e.stat==='all'?'Все характеристики':({hp:'текущие HP',attack:'Атака',magic:'Магия',agility:'Ловкость'}[e.stat])} · ${e.value>0?'+':''}${fmt(e.value)}${e.mode==='pct'?'%':''} от ${e.basis==='current'?'текущего':'максимума'}`;}return `<div class="effect-row"><span><b>${esc(e.name)}</b> · ${description} · ${e.remaining>0?e.remaining+' пост.':'∞'}</span><button class="danger small" data-remove-effect="${esc(p.id)}" data-effect-id="${esc(e.id)}">×</button></div>`}).join(''):'<div class="note">Активных эффектов нет.</div>';
   return `<article class="battle-participant side-${p.side}"><div class="battle-participant-top"><strong>${p.side==='enemy'?'👹':'🛡️'} ${esc(p.alias||entry.name)}</strong><button class="danger small" data-remove-battle="${esc(p.id)}">Убрать</button></div><div class="battle-participant-meta">${p.side==='enemy'?'Враги':'Игроки'} · ур. ${entry.state.level}</div>
    <div class="battle-stat-grid"><span>❤️ HP <b><button type="button" class="stat-edit" data-edit-stat="hp" data-id="${esc(p.id)}" title="Нажми, чтобы изменить текущее HP">${fmt(shownHp)}</button> / ${fmt(maxHp)}</b></span><span>⚔️ Атака <b><button type="button" class="stat-edit" data-edit-stat="attack" data-id="${esc(p.id)}" title="Нажми, чтобы изменить текущую атаку">${fmt(stats.attack)}</button> / ${fmt(entry.baseStats.attack)}</b></span><span>✨ Магия <b><button type="button" class="stat-edit" data-edit-stat="magic" data-id="${esc(p.id)}" title="Нажми, чтобы изменить текущую магию">${fmt(stats.magic)}</button> / ${fmt(entry.baseStats.magic)}</b></span><span>🪽 Ловкость <b><button type="button" class="stat-edit" data-edit-stat="agility" data-id="${esc(p.id)}" title="Нажми, чтобы изменить текущую ловкость">${fmt(stats.agility)}</button> / ${fmt(entry.baseStats.agility)}</b></span></div>
-   <div class="note" style="margin-top:7px">🛡️ Текущий барьер: <strong>${fmt(p.effects.filter(x=>x.stat==='barrier').reduce((sum,x)=>sum+x.barrierCurrent,0))} ОБ</strong></div>
+   <div class="note" style="margin-top:7px">🛡️ Текущий барьер: <strong>${fmt(p.effects.filter(x=>x.stat==='barrier').reduce((sum,x)=>sum+x.barrierCurrent,0))} ОБ</strong></div><div class="skill-meta">${p.skills.length?'Навыки: '+p.skills.map(x=>esc(x.skill.name)+(x.activeRemaining?' · действует, ВД '+x.activeRemaining:x.cooldownRemaining?' · КД '+x.cooldownRemaining:' · готов')).join(' | '):'Навыки не назначены в сохранённом персонаже.'}</div>
    <details><summary>❤️ Урон и лечение</summary><div class="hp-controls"><input type="number" min="0" step="1" value="" placeholder="Количество" data-hp-amount="${esc(p.id)}"><button class="small" data-hp-action="damage" data-id="${esc(p.id)}">− Урон</button><button class="small" data-hp-action="heal" data-id="${esc(p.id)}">＋ Лечение</button><button class="small secondary" data-hp-action="full" data-id="${esc(p.id)}">Полное HP</button></div></details>
    <details><summary>✨ Эффекты (${p.effects.length})</summary><div class="effect-list">${effects}</div><div class="inline-actions"><button class="small secondary" data-end-post="${esc(p.id)}">Завершить пост</button></div></details>
   </article>`;
@@ -669,24 +722,49 @@ function renderBattle(){
  saveBattleParticipants(participants);
  $('battleParticipants').innerHTML=rows||'<div class="empty">Участники боя пока не добавлены.</div>';
  const options=participants.map(p=>{const e=battleEntry(p.characterId);return e?`<option value="${esc(p.id)}">${esc(p.alias||e.name)} · ${p.side==='enemy'?'👹 враг':'🛡️ игрок'}</option>`:''}).join('');
- const old={attacker:$('attackerSelect').value,target:$('targetSelect').value,effect:$('effectParticipant').value,periodic:$('periodicParticipant')?.value,damageAttacker:$('damageAttacker').value,damageTarget:$('damageTarget').value};
- for(const id of ['attackerSelect','targetSelect','effectParticipant','periodicParticipant','damageAttacker','damageTarget'])$(id).innerHTML='<option value="">Выбрать участника...</option>'+options;
+ const old={attacker:$('attackerSelect').value,target:$('targetSelect').value,effect:$('effectParticipant').value,periodic:$('periodicParticipant')?.value,damageAttacker:$('damageAttacker').value,damageTarget:$('damageTarget').value,skillUser:$('battleSkillUser')?.value,skillTarget:$('battleSkillTarget')?.value};
+ for(const id of ['attackerSelect','targetSelect','effectParticipant','periodicParticipant','damageAttacker','damageTarget','battleSkillUser','battleSkillTarget'])$(id).innerHTML='<option value="">Выбрать участника...</option>'+options;
  if(participants.some(p=>p.id===old.attacker))$('attackerSelect').value=old.attacker;
  if(participants.some(p=>p.id===old.target))$('targetSelect').value=old.target;
  if(participants.some(p=>p.id===old.effect))$('effectParticipant').value=old.effect;
  if(participants.some(p=>p.id===old.periodic))$('periodicParticipant').value=old.periodic;
  if(participants.some(p=>p.id===old.damageAttacker))$('damageAttacker').value=old.damageAttacker;
  if(participants.some(p=>p.id===old.damageTarget))$('damageTarget').value=old.damageTarget;
+ if(participants.some(p=>p.id===old.skillUser))$('battleSkillUser').value=old.skillUser;
+ if(participants.some(p=>p.id===old.skillTarget))$('battleSkillTarget').value=old.skillTarget;
+ updateBattleSkillOptions();
  updateHitResult();updateSkillDamage();
+}
+function updateBattleSkillOptions(){
+ const user=$('battleSkillUser'),select=$('battleSkillSelect'),target=$('battleSkillTarget');if(!user||!select||!target)return;
+ const participants=getBattleParticipants(),old=select.value,oldTarget=target.value,uid0=user.value,p=participants.find(x=>x.id===uid0);
+ const opts=p?(p.skills||[]).map((x,i)=>{const blocked=x.activeRemaining>0||x.cooldownRemaining>0;const state=x.activeRemaining>0?' · активен, ВД '+x.activeRemaining:x.cooldownRemaining>0?' · КД '+x.cooldownRemaining:' · готов';return `<option value="${i}" ${blocked?'disabled':''}>${esc(x.skill.name)}${state}</option>`}).join(''):'';
+ select.innerHTML='<option value="">Выбрать навык...</option>'+opts;if(p&&p.skills.some((x,i)=>String(i)===old&&x.cooldownRemaining===0&&x.activeRemaining===0))select.value=old;
+ target.innerHTML='<option value="">Выбрать цель...</option>'+participants.map(x=>{const e=battleEntry(x.characterId);return e?`<option value="${esc(x.id)}">${esc(x.alias||e.name)}</option>`:''}).join('');if(participants.some(x=>x.id===oldTarget))target.value=oldTarget;
+ const idx=select.value===''?-1:Number(select.value),chosen=idx>=0?p?.skills?.[idx]:null,info=$('battleSkillInfo'),btn=$('useBattleSkillBtn');
+ if(info)info.textContent=chosen?`${chosen.skill.name}: ${skillSummary(chosen.skill)}${chosen.activeRemaining?' · сейчас действует, осталось '+chosen.activeRemaining+' пост.':''}${chosen.cooldownRemaining?' · до готовности '+chosen.cooldownRemaining+' пост.':''}${chosen.skill.description?' · '+chosen.skill.description:''}`:'Выбери участника и доступный навык.';
+ if(btn)btn.disabled=!chosen||!target.value||chosen.activeRemaining>0||chosen.cooldownRemaining>0;
+}
+function useBattleSkill(){
+ const participants=getBattleParticipants(),owner=participants.find(x=>x.id===$('battleSkillUser').value),target=participants.find(x=>x.id===$('battleSkillTarget').value),idx=Number($('battleSkillSelect').value);if(!owner||!target||!Number.isInteger(idx)||!owner.skills[idx])return;
+ const slot=owner.skills[idx],sk=slot.skill;if(slot.activeRemaining>0){setStatus('Навык уже действует. Дождись окончания ВД.',true);return;}if(slot.cooldownRemaining>0){setStatus('Навык ещё перезаряжается.',true);return;}
+ const entry=battleEntry(owner.characterId);if(!entry)return;
+ let damage=0;if(sk.source==='fixed')damage=Math.ceil(sk.fixed);else if(sk.source==='attack'||sk.source==='magic'){const power=battleStats(owner,entry)[sk.source];damage=Math.ceil(Math.ceil(power*sk.percent/100-1e-9)*sk.hits-1e-9);}
+ let outcome={total:0,absorbed:0,passed:0};if(damage>0)outcome=applyDamageToParticipant(target.id,damage);
+ const targetEntry=battleEntry(target.characterId),targetName=target.alias||targetEntry?.name||'цель',ownerName=owner.alias||entry.name;
+ mutateBattleParticipant(owner.id,p=>{const item=p.skills[idx];item.activeRemaining=sk.duration;item.cooldownRemaining=sk.duration>0?0:sk.cooldown;});
+ const damageText=damage>0?`: ${damage} урона по ${targetName} (барьер поглотил ${outcome.absorbed}, HP потеряно ${outcome.passed})`:'';
+ addBattleLog(`${ownerName} использовал(а) «${sk.name}»${damageText}${sk.duration?' · ВД началось: '+sk.duration+' пост.':' '}${!sk.duration&&sk.cooldown?' · началось КД '+sk.cooldown+' пост.':''}.`);
+ setStatus(`Навык «${sk.name}» применён${damage>0?`: нанесено ${damage} урона`:''}${sk.duration?`; КД начнётся после окончания ВД (${sk.duration} пост.)`:sk.cooldown?`; началась перезарядка (${sk.cooldown} пост.)`:''}.`);updateBattleSkillOptions();
 }
 function addBattleParticipant(){
  const id=$('battleCharacterSelect').value;if(!id){setStatus('Сначала выбери сохранённого персонажа.',true);return}
- const list=getBattleParticipants(),entry=battleEntry(id);if(!entry)return;
- list.push({id:uid('battle'),characterId:id,alias:$('battleAlias').value.trim(),side:$('battleSide').value==='enemy'?'enemy':'player',currentHp:entry.baseStats.hp,currentStats:{attack:entry.baseStats.attack,magic:entry.baseStats.magic,agility:entry.baseStats.agility},effects:[]});
- try{saveBattleParticipants(list);$('battleAlias').value='';$('battleCharacterSelect').value='';$('battleSide').value='player';renderBattle();setStatus('Участник добавлен в бой.')}
+ const list=getBattleParticipants(),entry=battleEntry(id);if(!entry)return;const alias=$('battleAlias').value.trim();
+ list.push({id:uid('battle'),characterId:id,alias,side:$('battleSide').value==='enemy'?'enemy':'player',currentHp:entry.baseStats.hp,currentStats:{attack:entry.baseStats.attack,magic:entry.baseStats.magic,agility:entry.baseStats.agility},effects:[],skills:(entry.state.skills||[]).map(sk=>({skill:normalizeSkill(sk),cooldownRemaining:0,activeRemaining:0}))});
+ try{saveBattleParticipants(list);$('battleAlias').value='';$('battleCharacterSelect').value='';$('battleSide').value='player';renderBattle();addBattleLog(`${alias||entry.name} присоединился(ась) к бою.`);setStatus('Участник добавлен в бой.')}
  catch(e){setStatus('Не удалось сохранить состав боя.',true)}
 }
-function removeBattleParticipant(id){try{saveBattleParticipants(getBattleParticipants().filter(x=>x.id!==id));renderBattle();setStatus('Участник удалён из боя.')}catch(e){setStatus('Не удалось изменить состав боя.',true)}}
+function removeBattleParticipant(id){try{const old=getBattleParticipants().find(x=>x.id===id),entry=old?battleEntry(old.characterId):null;saveBattleParticipants(getBattleParticipants().filter(x=>x.id!==id));renderBattle();addBattleLog(`${old?.alias||entry?.name||'Участник'} покинул(а) бой.`);setStatus('Участник удалён из боя.')}catch(e){setStatus('Не удалось изменить состав боя.',true)}}
 function mutateBattleParticipant(id,fn){const list=getBattleParticipants(),p=list.find(x=>x.id===id);if(!p)return;fn(p);saveBattleParticipants(list);renderBattle()}
 function addBattleEffect(){
  const id=$('effectParticipant').value,name=$('effectName').value.trim(),value=num($('effectValue').value,NaN),duration=Math.max(0,Math.floor(num($('effectDuration').value,0)));
@@ -707,7 +785,7 @@ function addBattleEffect(){
   }
   p.effects.push(effect);
  });
- $('effectName').value='';setStatus(stat==='barrier'?'Барьер наложен.':'Эффект применён: значение рассчитано от выбранной основы.');
+ $('effectName').value='';const who=getBattleParticipants().find(x=>x.id===id),whoEntry=who?battleEntry(who.characterId):null;addBattleLog(`${who?.alias||whoEntry?.name||'Участник'} получил(а) эффект «${name}» на ${duration||'∞'} пост.`);setStatus(stat==='barrier'?'Барьер наложен.':'Эффект применён: значение рассчитано от выбранной основы.');
 }
 
 function addPeriodicEffect(){
@@ -715,7 +793,7 @@ function addPeriodicEffect(){
  if(!id||!name||!Number.isFinite(value)||value<0){setStatus('Выбери участника, название и неотрицательное значение периодического эффекта.',true);return;}
  const action=$('periodicAction').value==='heal'?'heal':'damage',basis=$('periodicBasis').value==='current'?'current':'max',mode=$('periodicMode').value==='flat'?'flat':'pct';
  mutateBattleParticipant(id,p=>{p.effects.push({id:uid('periodic'),type:'periodic',stat:'periodic',name,action,basis,mode,value,remaining:duration===0?-1:duration});});
- $('periodicName').value='';setStatus(action==='heal'?'Периодическое лечение добавлено.':'Периодический урон добавлен.');
+ $('periodicName').value='';const who=getBattleParticipants().find(x=>x.id===id),whoEntry=who?battleEntry(who.characterId):null;addBattleLog(`${who?.alias||whoEntry?.name||'Участник'} получил(а) периодический эффект «${name}» на ${duration||'∞'} пост.`);setStatus(action==='heal'?'Периодическое лечение добавлено.':'Периодический урон добавлен.');
 }
 function triggerPeriodicEffects(participant,entry){
  let totalDamage=0,totalHeal=0,absorbed=0,passed=0;
@@ -772,12 +850,12 @@ function battleClick(e){
    if(key==='hp'){const max=battleStats(participant,entry).hp;participant.currentHp=Math.min(max,parsed);}
    else{const delta=battleStatEffectDelta(participant,entry,key);participant.currentStats[key]=Math.max(0,Math.ceil(parsed-delta-1e-9));}
   });
-  setStatus(`Текущее значение ${({hp:'HP',attack:'атаки',magic:'магии',agility:'ловкости'})[key]} изменено. Максимальное значение сохранено.`);return;
+  const who=getBattleParticipants().find(x=>x.id===id),entry2=who?battleEntry(who.characterId):null;addBattleLog(`${who?.alias||entry2?.name||'Участник'} изменил(а) текущее значение ${({hp:'HP',attack:'атаки',magic:'магии',agility:'ловкости'})[key]} на ${parsed}.`);setStatus(`Текущее значение ${({hp:'HP',attack:'атаки',magic:'магии',agility:'ловкости'})[key]} изменено. Максимальное значение сохранено.`);return;
  }
  const remove=e.target.closest('[data-remove-battle]');if(remove){removeBattleParticipant(remove.dataset.removeBattle);return}
- const removeEffect=e.target.closest('[data-remove-effect]');if(removeEffect){mutateBattleParticipant(removeEffect.dataset.removeEffect,p=>p.effects=p.effects.filter(x=>x.id!==removeEffect.dataset.effectId));return}
- const hp=e.target.closest('[data-hp-action]');if(hp){const id=hp.dataset.id,field=document.querySelector(`[data-hp-amount="${CSS.escape(id)}"]`),amount=Math.max(0,Math.ceil(num(field?.value,0)-1e-9));if(hp.dataset.hpAction==='damage'){const outcome=applyDamageToParticipant(id,amount);setStatus(`Урон: ${fmt(amount)}. Барьер поглотил ${fmt(outcome.absorbed)}, по HP прошло ${fmt(outcome.passed)}.`);}else mutateBattleParticipant(id,p=>{const entry=battleEntry(p.characterId);if(!entry)return;const max=entry.baseStats.hp;if(hp.dataset.hpAction==='full')p.currentHp=max;else p.currentHp=Math.min(max,(p.currentHp??max)+amount);});return}
- const end=e.target.closest('[data-end-post]');if(end){let result={totalDamage:0,totalHeal:0,absorbed:0,passed:0};mutateBattleParticipant(end.dataset.endPost,p=>{const entry=battleEntry(p.characterId);if(!entry)return;result=triggerPeriodicEffects(p,entry);p.effects=p.effects.map(x=>({...x,remaining:x.remaining>0?x.remaining-1:x.remaining})).filter(x=>x.remaining!==0);});const parts=[];if(result.totalDamage)parts.push(`периодический урон ${fmt(result.totalDamage)} (барьер поглотил ${fmt(result.absorbed)}, HP потеряно ${fmt(result.passed)})`);if(result.totalHeal)parts.push(`восстановлено ${fmt(result.totalHeal)} HP`);setStatus('Пост завершён. '+(parts.length?parts.join('; ')+'.':'Периодических срабатываний нет.')+' Длительность эффектов обновлена.');}
+ const removeEffect=e.target.closest('[data-remove-effect]');if(removeEffect){const who=getBattleParticipants().find(x=>x.id===removeEffect.dataset.removeEffect),entry=who?battleEntry(who.characterId):null,eff=who?.effects.find(x=>x.id===removeEffect.dataset.effectId);mutateBattleParticipant(removeEffect.dataset.removeEffect,p=>p.effects=p.effects.filter(x=>x.id!==removeEffect.dataset.effectId));addBattleLog(`${who?.alias||entry?.name||'Участник'}: эффект «${eff?.name||'Эффект'}» снят.`);return}
+ const hp=e.target.closest('[data-hp-action]');if(hp){const id=hp.dataset.id,field=document.querySelector(`[data-hp-amount="${CSS.escape(id)}"]`),amount=Math.max(0,Math.ceil(num(field?.value,0)-1e-9));if(hp.dataset.hpAction==='damage'){const outcome=applyDamageToParticipant(id,amount);setStatus(`Урон: ${fmt(amount)}. Барьер поглотил ${fmt(outcome.absorbed)}, по HP прошло ${fmt(outcome.passed)}.`);}else{mutateBattleParticipant(id,p=>{const entry=battleEntry(p.characterId);if(!entry)return;const max=entry.baseStats.hp;if(hp.dataset.hpAction==='full')p.currentHp=max;else p.currentHp=Math.min(max,(p.currentHp??max)+amount);});const who=getBattleParticipants().find(x=>x.id===id),entry=who?battleEntry(who.characterId):null;addBattleLog(`${who?.alias||entry?.name||'Участник'} восстановил(а) ${hp.dataset.hpAction==='full'?'полное HP':fmt(amount)+' HP'}.`);}return}
+ const end=e.target.closest('[data-end-post]');if(end){let result={totalDamage:0,totalHeal:0,absorbed:0,passed:0};const skillEvents=[];mutateBattleParticipant(end.dataset.endPost,p=>{const entry=battleEntry(p.characterId);if(!entry)return;result=triggerPeriodicEffects(p,entry);p.effects=p.effects.map(x=>({...x,remaining:x.remaining>0?x.remaining-1:x.remaining})).filter(x=>x.remaining!==0);p.skills=(p.skills||[]).map(x=>{const item={...x};if(item.activeRemaining>0){item.activeRemaining=Math.max(0,item.activeRemaining-1);if(item.activeRemaining===0){item.cooldownRemaining=item.skill.cooldown;skillEvents.push(`«${item.skill.name}»: ВД завершилось, началось КД ${item.cooldownRemaining} пост.`);}else{skillEvents.push(`«${item.skill.name}»: действие продолжается, ВД ${item.activeRemaining} пост.`);}}else if(item.cooldownRemaining>0){item.cooldownRemaining=Math.max(0,item.cooldownRemaining-1);if(item.cooldownRemaining===0)skillEvents.push(`«${item.skill.name}»: перезарядка завершена, навык готов.`);}return item;});});const who=getBattleParticipants().find(x=>x.id===end.dataset.endPost),whoName=who?.alias||battleEntry(who?.characterId)?.name||'Участник';const parts=[];if(result.totalDamage)parts.push(`периодический урон ${fmt(result.totalDamage)} (барьер поглотил ${fmt(result.absorbed)}, HP потеряно ${fmt(result.passed)})`);if(result.totalHeal)parts.push(`восстановлено ${fmt(result.totalHeal)} HP`);addBattleLog(`${whoName} завершил пост: ${parts.length?parts.join('; '):'периодические эффекты сработали'}.`);skillEvents.forEach(x=>addBattleLog(`${whoName}: ${x}`));setStatus('Пост завершён. '+(parts.length?parts.join('; ')+'.':'Периодических срабатываний нет.')+(skillEvents.length?' '+skillEvents.join(' '):'' )+' Длительность эффектов обновлена.');updateBattleSkillOptions();}
 }
 let calcExpression='',calcJustEvaluated=false;
 function calcPretty(value){
@@ -868,7 +946,7 @@ function fillForm(){
  renderEquipment();renderResults();renderTemplateSelects();
 }
 function refresh(){renderResults();scheduleDraftSave()}
-function newCharacter(){state=defaultState();activeId=null;fillForm();persistCurrent();setStatus('Создан новый персонаж.')}
+function newCharacter(){state=defaultState();activeId=null;fillForm();renderSkillLists();persistCurrent();setStatus('Создан новый персонаж.')}
 
 function getSavedList(){
  const raw=readJSON(KEYS.list,[]);
@@ -886,7 +964,7 @@ function renderSavedList(){
  const list=getSavedList();
  $('savedList').innerHTML=list.length?list.map(item=>`<div class="saved-item"><div style="min-width:0"><div class="saved-name">${esc(item.name)}</div><div class="saved-meta">Уровень ${item.state.level}</div></div><div class="actions"><button class="small" data-load="${esc(item.id)}">Загрузить</button><button class="danger small" data-delete="${esc(item.id)}">×</button></div></div>`).join(''):'<div class="empty">Сохранённых персонажей пока нет.</div>';
 }
-function loadCharacter(id){const item=getSavedList().find(x=>x.id===id);if(!item)return;state=normalizeState(item.state);activeId=id;fillForm();persistCurrent();$('savedModal').classList.remove('open');setStatus('Персонаж загружен.')}
+function loadCharacter(id){const item=getSavedList().find(x=>x.id===id);if(!item)return;state=normalizeState(item.state);activeId=id;fillForm();renderSkillLists();persistCurrent();$('savedModal').classList.remove('open');setStatus('Персонаж загружен.')}
 function deleteCharacter(id){try{writeSavedList(getSavedList().filter(x=>x.id!==id));if(activeId===id)activeId=null;renderSavedList();renderBattle();setStatus('Персонаж удалён.')}catch(e){setStatus('Не удалось удалить персонажа.',true)}}
 
 function renderTemplateSelects(){
@@ -940,7 +1018,7 @@ function renderTemplateLibrary(type,list,target){
 function deleteLibraryItem(id){try{writeJSON(KEYS.equipmentLibrary,getEquipmentLibrary().filter(x=>x.id!==id));renderLibrary();setStatus('Предмет удалён из библиотеки.')}catch(e){setStatus('Не удалось удалить предмет.',true)}}
 function deleteTemplate(type,id){const key=type==='race'?KEYS.raceTemplates:KEYS.classTemplates;try{writeJSON(key,getTemplates(key,type).filter(x=>x.id!==id));renderTemplateSelects();renderLibrary();setStatus('Шаблон удалён.')}catch(e){setStatus('Не удалось удалить шаблон.',true)}}
 
-renderPctRows();
+renderPctRows();renderSkillLists();renderBattleLog();
 // Всегда начинаем с пустого нового персонажа. Старый локальный черновик не подставляется автоматически.
 fillForm();
 renderBattle();
@@ -984,11 +1062,18 @@ $('githubConnectBtn').addEventListener('click',async()=>{
  finally{$('githubConnectBtn').disabled=false;$('githubConnectBtn').textContent='Загрузить общую базу'}
 });
 $('githubSaveBtn').addEventListener('click',saveToGitHub);
+$('createSkillBtn').addEventListener('click',()=>createCharacterSkill(false));
+$('saveSkillLibraryBtn').addEventListener('click',()=>createCharacterSkill(true));
+$('characterSkillsList').addEventListener('click',e=>{const b=e.target.closest('[data-remove-char-skill]');if(!b)return;const i=Number(b.dataset.removeCharSkill);const sk=state.skills.splice(i,1)[0];renderSkillLists();scheduleDraftSave();setStatus(`Навык «${sk?.name||''}» удалён у персонажа.`)});
+$('skillLibraryList').addEventListener('click',e=>{const add=e.target.closest('[data-add-library-skill]');if(add){const sk=getSkillLibrary().find(x=>x.id===add.dataset.addLibrarySkill);if(sk){state.skills.push({...normalizeSkill(sk),id:uid('skill')});renderSkillLists();scheduleDraftSave();setStatus(`Навык «${sk.name}» добавлен персонажу.`)}return;}const del=e.target.closest('[data-delete-library-skill]');if(del){writeJSON(KEYS.skillLibrary,getSkillLibrary().filter(x=>x.id!==del.dataset.deleteLibrarySkill));renderSkillLists();setStatus('Навык удалён из библиотеки.')}});
+$('battleSkillUser').addEventListener('change',updateBattleSkillOptions);$('battleSkillSelect').addEventListener('change',updateBattleSkillOptions);$('battleSkillTarget').addEventListener('change',updateBattleSkillOptions);$('useBattleSkillBtn').addEventListener('click',useBattleSkill);
+$('copyBattleLogBtn').addEventListener('click',()=>{const log=readJSON(KEYS.battleLog,[]);const text=log.slice().reverse().map(x=>`[${x.time}] ${x.message}`).join('\n');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>setStatus('Журнал скопирован.')).catch(()=>setStatus('Не удалось скопировать журнал.',true));else setStatus('Копирование недоступно в этом браузере.',true)});
+$('clearBattleLogBtn').addEventListener('click',()=>{if(confirm('Очистить журнал боя?')){writeJSON(KEYS.battleLog,[]);renderBattleLog();setStatus('Журнал боя очищен.')}});
 $('addBattleParticipantBtn').addEventListener('click',addBattleParticipant);
 $('addEffectBtn').addEventListener('click',addBattleEffect);
 $('addPeriodicBtn').addEventListener('click',addPeriodicEffect);
 $('battleParticipants').addEventListener('click',battleClick);
-$('clearBattleBtn').addEventListener('click',()=>{if(confirm('Сбросить всех участников и эффекты текущего боя?')){saveBattleParticipants([]);renderBattle();setStatus('Боевой режим сброшен.')}});
+$('clearBattleBtn').addEventListener('click',()=>{if(confirm('Сбросить всех участников и эффекты текущего боя?')){saveBattleParticipants([]);writeJSON(KEYS.battleLog,[]);renderBattle();renderBattleLog();setStatus('Боевой режим сброшен.')}});
 $('attackerSelect').addEventListener('change',updateHitResult);
 $('targetSelect').addEventListener('change',updateHitResult);
 ['damageAttacker','damageTarget','damageStat','damagePercent','damageHits'].forEach(id=>$(id).addEventListener('input',updateSkillDamage));
