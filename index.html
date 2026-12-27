@@ -318,13 +318,14 @@ button.danger{
    <div class="grid" style="margin-top:10px">
     <div class="field"><label for="effectParticipant">Участник</label><select id="effectParticipant"><option value="">Выбрать участника...</option></select></div>
     <div class="field"><label for="effectName">Название эффекта</label><input id="effectName" placeholder="Зелье скорости"></div>
-    <div class="field"><label for="effectStat">Характеристика</label><select id="effectStat"><option value="agility">🪽 Ловкость</option><option value="attack">⚔️ Атака</option><option value="magic">✨ Магия</option><option value="hp">❤️ Максимальное HP</option><option value="all">Все характеристики</option></select></div>
+    <div class="field"><label for="effectStat">Характеристика</label><select id="effectStat"><option value="agility">🪽 Ловкость</option><option value="attack">⚔️ Атака</option><option value="magic">✨ Магия</option><option value="hp">❤️ Максимальное HP</option><option value="barrier">🛡️ Барьер</option><option value="all">Все характеристики</option></select></div>
     <div class="field"><label for="effectMode">Тип изменения</label><select id="effectMode"><option value="pct">Процент (%)</option><option value="flat">Фиксированное значение</option></select></div>
-    <div class="field"><label for="effectValue">Значение (+ или −)</label><input id="effectValue" type="number" value="25" step="any"></div>
+    <div class="field"><label for="effectValue">Значение (+ или −) / % барьера</label><input id="effectValue" type="number" value="25" step="any"></div>
+    <div class="field"><label for="effectBarrierFlat">Фиксированный запас барьера (ОБ)</label><input id="effectBarrierFlat" type="number" value="100" step="any"></div>
     <div class="field"><label for="effectDuration">Длительность (постов, 0 — бесконечно)</label><input id="effectDuration" type="number" min="0" step="1" value="3"></div>
    </div>
    <div class="inline-actions"><button id="addEffectBtn" class="small">＋ Применить эффект</button></div>
-   <div class="note">Процентные эффекты применяются к итоговой характеристике персонажа. Несколько эффектов складываются между собой. Длительность уменьшается вручную кнопкой «Завершить пост» у конкретного участника.</div>
+   <div class="note">Процентные эффекты применяются к итоговой характеристике персонажа. Для «Барьера» значение в процентах рассчитывается от максимального HP на момент наложения и складывается с фиксированным запасом (например, 100 + 25% от максимального HP). Барьер поглощает урон до HP; несколько барьеров складываются, расходуясь по очереди. Длительность уменьшается вручную кнопкой «Завершить пост» у конкретного участника.</div>
   </div>
   <div class="library-section">
    <h3>Проверка попадания</h3>
@@ -568,7 +569,7 @@ function getBattleParticipants(){
  return raw.filter(x=>x&&(x.characterId||x.id)).map(x=>({
   id:String(x.id),characterId:String(x.characterId||x.id),alias:String(x.alias||''),side:x.side==='enemy'?'enemy':'player',
   currentHp:Number.isFinite(Number(x.currentHp))?Number(x.currentHp):null,
-  effects:Array.isArray(x.effects)?x.effects.map(e=>({id:String(e.id||uid('effect')),name:String(e.name||'Эффект'),stat:['hp','attack','magic','agility','all'].includes(e.stat)?e.stat:'agility',mode:e.mode==='flat'?'flat':'pct',value:num(e.value,0),remaining:Math.floor(num(e.remaining,-1))})):[]
+  effects:Array.isArray(x.effects)?x.effects.map(e=>({id:String(e.id||uid('effect')),name:String(e.name||'Эффект'),stat:['hp','attack','magic','agility','all','barrier'].includes(e.stat)?e.stat:'agility',mode:e.mode==='flat'?'flat':'pct',value:num(e.value,0),barrierCurrent:Number.isFinite(Number(e.barrierCurrent))?Math.max(0,Number(e.barrierCurrent)):0,barrierMax:Number.isFinite(Number(e.barrierMax))?Math.max(0,Number(e.barrierMax)):0,remaining:Math.floor(num(e.remaining,-1))})):[]
  }));
 }
 function saveBattleParticipants(list){writeJSON(KEYS.battle,list)}
@@ -596,9 +597,10 @@ function renderBattle(){
   const stats=battleStats(p,entry),maxHp=stats.hp;
   if(p.currentHp===null)p.currentHp=maxHp;
   p.currentHp=Math.max(0,Math.min(maxHp,p.currentHp));
-  const effects=p.effects.length?p.effects.map(e=>`<div class="effect-row"><span><b>${esc(e.name)}</b> · ${e.stat==='all'?'Все характеристики':({hp:'HP',attack:'Атака',magic:'Магия',agility:'Ловкость'}[e.stat])} · ${e.value>0?'+':''}${fmt(e.value)}${e.mode==='pct'?'%':''} · ${e.remaining>0?e.remaining+' пост.':'∞'}</span><button class="danger small" data-remove-effect="${esc(p.id)}" data-effect-id="${esc(e.id)}">×</button></div>`).join(''):'<div class="note">Активных эффектов нет.</div>';
+  const effects=p.effects.length?p.effects.map(e=>{const isBarrier=e.stat==='barrier';const description=isBarrier?`🛡️ ${fmt(e.barrierCurrent)} / ${fmt(e.barrierMax)} ОБ`:`${e.stat==='all'?'Все характеристики':({hp:'HP',attack:'Атака',magic:'Магия',agility:'Ловкость'}[e.stat])} · ${e.value>0?'+':''}${fmt(e.value)}${e.mode==='pct'?'%':''}`;return `<div class="effect-row"><span><b>${esc(e.name)}</b> · ${description} · ${e.remaining>0?e.remaining+' пост.':'∞'}</span><button class="danger small" data-remove-effect="${esc(p.id)}" data-effect-id="${esc(e.id)}">×</button></div>`}).join(''):'<div class="note">Активных эффектов нет.</div>';
   return `<article class="battle-participant side-${p.side}"><div class="battle-participant-top"><strong>${p.side==='enemy'?'👹':'🛡️'} ${esc(p.alias||entry.name)}</strong><button class="danger small" data-remove-battle="${esc(p.id)}">Убрать</button></div><div class="battle-participant-meta">${p.side==='enemy'?'Враги':'Игроки'} · ур. ${entry.state.level}</div>
    <div class="battle-stat-grid"><span>❤️ HP <b>${fmt(p.currentHp)} / ${fmt(maxHp)}</b></span><span>⚔️ Атака <b>${fmt(stats.attack)}</b></span><span>✨ Магия <b>${fmt(stats.magic)}</b></span><span>🪽 Ловкость <b>${fmt(stats.agility)}</b></span></div>
+   <div class="note" style="margin-top:7px">🛡️ Текущий барьер: <strong>${fmt(p.effects.filter(x=>x.stat==='barrier').reduce((sum,x)=>sum+x.barrierCurrent,0))} ОБ</strong></div>
    <div class="hp-controls"><label>Изменить HP</label><input type="number" min="0" step="any" value="" placeholder="Количество" data-hp-amount="${esc(p.id)}"><button class="small" data-hp-action="damage" data-id="${esc(p.id)}">− Урон</button><button class="small" data-hp-action="heal" data-id="${esc(p.id)}">＋ Лечение</button><button class="small secondary" data-hp-action="full" data-id="${esc(p.id)}">Полное HP</button></div>
    <div class="effect-list"><div class="effect-list-title">Активные эффекты</div>${effects}</div><div class="inline-actions"><button class="small secondary" data-end-post="${esc(p.id)}">Завершить пост</button></div>
   </article>`;
@@ -625,8 +627,9 @@ function mutateBattleParticipant(id,fn){const list=getBattleParticipants(),p=lis
 function addBattleEffect(){
  const id=$('effectParticipant').value,name=$('effectName').value.trim(),value=num($('effectValue').value,NaN),duration=Math.max(0,Math.floor(num($('effectDuration').value,0)));
  if(!id||!name||!Number.isFinite(value)){setStatus('Выбери участника, укажи название и значение эффекта.',true);return}
- mutateBattleParticipant(id,p=>p.effects.push({id:uid('effect'),name,stat:$('effectStat').value,mode:$('effectMode').value,value,remaining:duration===0?-1:duration}));
- $('effectName').value='';setStatus('Эффект применён. Характеристики пересчитаны.');
+ const stat=$('effectStat').value,mode=$('effectMode').value,flat=Math.max(0,num($('effectBarrierFlat').value,0));
+ mutateBattleParticipant(id,p=>{const effect={id:uid('effect'),name,stat,mode,value,remaining:duration===0?-1:duration};if(stat==='barrier'){const entry=battleEntry(p.characterId);const maxHp=entry?battleStats(p,entry).hp:0;effect.barrierMax=Math.max(0,flat+maxHp*value/100);effect.barrierCurrent=effect.barrierMax;}p.effects.push(effect)});
+ $('effectName').value='';setStatus(stat==='barrier'?'Барьер наложен. Он будет поглощать входящий урон.':'Эффект применён. Характеристики пересчитаны.');
 }
 function updateHitResult(){
  const participants=getBattleParticipants(),ap=participants.find(p=>p.id===$('attackerSelect').value),tp=participants.find(p=>p.id===$('targetSelect').value);
@@ -640,7 +643,7 @@ function updateHitResult(){
 function battleClick(e){
  const remove=e.target.closest('[data-remove-battle]');if(remove){removeBattleParticipant(remove.dataset.removeBattle);return}
  const removeEffect=e.target.closest('[data-remove-effect]');if(removeEffect){mutateBattleParticipant(removeEffect.dataset.removeEffect,p=>p.effects=p.effects.filter(x=>x.id!==removeEffect.dataset.effectId));return}
- const hp=e.target.closest('[data-hp-action]');if(hp){const id=hp.dataset.id,field=document.querySelector(`[data-hp-amount="${CSS.escape(id)}"]`),amount=Math.max(0,num(field?.value,0));mutateBattleParticipant(id,p=>{const entry=battleEntry(p.characterId);if(!entry)return;const max=battleStats(p,entry).hp;if(hp.dataset.hpAction==='full')p.currentHp=max;else if(hp.dataset.hpAction==='damage')p.currentHp=Math.max(0,(p.currentHp??max)-amount);else p.currentHp=Math.min(max,(p.currentHp??max)+amount)});return}
+ const hp=e.target.closest('[data-hp-action]');if(hp){const id=hp.dataset.id,field=document.querySelector(`[data-hp-amount="${CSS.escape(id)}"]`),amount=Math.max(0,num(field?.value,0));let absorbed=0,passed=0;mutateBattleParticipant(id,p=>{const entry=battleEntry(p.characterId);if(!entry)return;const max=battleStats(p,entry).hp;if(hp.dataset.hpAction==='full')p.currentHp=max;else if(hp.dataset.hpAction==='damage'){let incoming=amount;for(const shield of p.effects.filter(x=>x.stat==='barrier'&&x.barrierCurrent>0)){const taken=Math.min(shield.barrierCurrent,incoming);shield.barrierCurrent=Math.max(0,shield.barrierCurrent-taken);incoming-=taken;absorbed+=taken;if(incoming<=0)break;}passed=incoming;p.currentHp=Math.max(0,(p.currentHp??max)-incoming);}else p.currentHp=Math.min(max,(p.currentHp??max)+amount)});if(hp.dataset.hpAction==='damage')setStatus(`Урон: ${fmt(amount)}. Барьер поглотил ${fmt(absorbed)}, по HP прошло ${fmt(passed)}.`);return}
  const end=e.target.closest('[data-end-post]');if(end){mutateBattleParticipant(end.dataset.endPost,p=>{p.effects=p.effects.map(x=>({...x,remaining:x.remaining>0?x.remaining-1:x.remaining})).filter(x=>x.remaining!==0);});setStatus('Пост завершён: длительность эффектов обновлена.');}
 }
 let calcExpression='',calcJustEvaluated=false;
