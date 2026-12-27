@@ -570,9 +570,9 @@ function getBattleParticipants(){
  if(!Array.isArray(raw))return [];
  return raw.filter(x=>x&&(x.characterId||x.id)).map(x=>({
   id:String(x.id),characterId:String(x.characterId||x.id),alias:String(x.alias||''),side:x.side==='enemy'?'enemy':'player',
-  currentHp:Number.isFinite(Number(x.currentHp))?Number(x.currentHp):null,
-  currentStats:x.currentStats&&typeof x.currentStats==='object'?{attack:num(x.currentStats.attack,NaN),magic:num(x.currentStats.magic,NaN),agility:num(x.currentStats.agility,NaN)}:null,
-  effects:Array.isArray(x.effects)?x.effects.map(e=>({id:String(e.id||uid('effect')),name:String(e.name||'Эффект'),stat:['hp','attack','magic','agility','all','barrier'].includes(e.stat)?e.stat:'agility',mode:e.mode==='flat'?'flat':'pct',value:num(e.value,0),barrierCurrent:Number.isFinite(Number(e.barrierCurrent))?Math.max(0,Number(e.barrierCurrent)):0,barrierMax:Number.isFinite(Number(e.barrierMax))?Math.max(0,Number(e.barrierMax)):0,remaining:Math.floor(num(e.remaining,-1))})):[]
+  currentHp:Number.isFinite(Number(x.currentHp))?Math.ceil(Number(x.currentHp)-1e-9):null,
+  currentStats:x.currentStats&&typeof x.currentStats==='object'?{attack:Math.ceil(num(x.currentStats.attack,NaN)-1e-9),magic:Math.ceil(num(x.currentStats.magic,NaN)-1e-9),agility:Math.ceil(num(x.currentStats.agility,NaN)-1e-9)}:null,
+  effects:Array.isArray(x.effects)?x.effects.map(e=>({id:String(e.id||uid('effect')),name:String(e.name||'Эффект'),stat:['hp','attack','magic','agility','all','barrier'].includes(e.stat)?e.stat:'agility',mode:e.mode==='flat'?'flat':'pct',value:num(e.value,0),barrierCurrent:Number.isFinite(Number(e.barrierCurrent))?Math.max(0,Math.ceil(Number(e.barrierCurrent)-1e-9)):0,barrierMax:Number.isFinite(Number(e.barrierMax))?Math.max(0,Math.ceil(Number(e.barrierMax)-1e-9)):0,remaining:Math.floor(num(e.remaining,-1))})):[]
  }));
 }
 function saveBattleParticipants(list){writeJSON(KEYS.battle,list)}
@@ -643,7 +643,7 @@ function addBattleEffect(){
  const id=$('effectParticipant').value,name=$('effectName').value.trim(),value=num($('effectValue').value,NaN),duration=Math.max(0,Math.floor(num($('effectDuration').value,0)));
  if(!id||!name||!Number.isFinite(value)){setStatus('Выбери участника, укажи название и значение эффекта.',true);return}
  const stat=$('effectStat').value,mode=$('effectMode').value,flat=Math.max(0,num($('effectBarrierFlat').value,0));
- mutateBattleParticipant(id,p=>{const effect={id:uid('effect'),name,stat,mode,value,remaining:duration===0?-1:duration};if(stat==='barrier'){const entry=battleEntry(p.characterId);const maxHp=entry?battleStats(p,entry).hp:0;effect.barrierMax=Math.max(0,flat+maxHp*value/100);effect.barrierCurrent=effect.barrierMax;}p.effects.push(effect)});
+ mutateBattleParticipant(id,p=>{const effect={id:uid('effect'),name,stat,mode,value,remaining:duration===0?-1:duration};if(stat==='barrier'){const entry=battleEntry(p.characterId);const maxHp=entry?battleStats(p,entry).hp:0;effect.barrierMax=Math.max(0,Math.ceil(flat+maxHp*value/100-1e-9));effect.barrierCurrent=effect.barrierMax;}p.effects.push(effect)});
  $('effectName').value='';setStatus(stat==='barrier'?'Барьер наложен. Он будет поглощать входящий урон.':'Эффект применён. Характеристики пересчитаны.');
 }
 function updateHitResult(){
@@ -663,17 +663,18 @@ function battleClick(e){
   const current=battleStats(p,entry)[key],maxValue=key==='hp'?battleStats(p,entry).hp:entry.baseStats[key],statName=({hp:'HP',attack:'атаки',magic:'магии',agility:'ловкости'})[key];
   const raw=prompt(`Новое текущее значение: ${statName}. Максимум: ${fmt(maxValue)}.`,String(current));
   if(raw===null)return;
-  const parsed=Number(String(raw).trim().replace(',','.'));
-  if(!Number.isFinite(parsed)||parsed<0){setStatus('Введи неотрицательное число.',true);return;}
+  const parsedRaw=Number(String(raw).trim().replace(',','.'));
+  if(!Number.isFinite(parsedRaw)||parsedRaw<0){setStatus('Введи неотрицательное число.',true);return;}
+  const parsed=Math.ceil(parsedRaw-1e-9);
   mutateBattleParticipant(id,participant=>{
    if(key==='hp'){const max=battleStats(participant,entry).hp;participant.currentHp=Math.min(max,parsed);}
-   else{const delta=battleStatEffectDelta(participant,entry,key);participant.currentStats[key]=Math.max(0,parsed-delta);}
+   else{const delta=battleStatEffectDelta(participant,entry,key);participant.currentStats[key]=Math.max(0,Math.ceil(parsed-delta-1e-9));}
   });
   setStatus(`Текущее значение ${({hp:'HP',attack:'атаки',magic:'магии',agility:'ловкости'})[key]} изменено. Максимальное значение сохранено.`);return;
  }
  const remove=e.target.closest('[data-remove-battle]');if(remove){removeBattleParticipant(remove.dataset.removeBattle);return}
  const removeEffect=e.target.closest('[data-remove-effect]');if(removeEffect){mutateBattleParticipant(removeEffect.dataset.removeEffect,p=>p.effects=p.effects.filter(x=>x.id!==removeEffect.dataset.effectId));return}
- const hp=e.target.closest('[data-hp-action]');if(hp){const id=hp.dataset.id,field=document.querySelector(`[data-hp-amount="${CSS.escape(id)}"]`),amount=Math.max(0,num(field?.value,0));let absorbed=0,passed=0;mutateBattleParticipant(id,p=>{const entry=battleEntry(p.characterId);if(!entry)return;const max=battleStats(p,entry).hp;if(hp.dataset.hpAction==='full')p.currentHp=max;else if(hp.dataset.hpAction==='damage'){let incoming=amount;for(const shield of p.effects.filter(x=>x.stat==='barrier'&&x.barrierCurrent>0)){const taken=Math.min(shield.barrierCurrent,incoming);shield.barrierCurrent=Math.max(0,shield.barrierCurrent-taken);incoming-=taken;absorbed+=taken;if(incoming<=0)break;}passed=incoming;p.currentHp=Math.max(0,(p.currentHp??max)-incoming);}else p.currentHp=Math.min(max,(p.currentHp??max)+amount)});if(hp.dataset.hpAction==='damage')setStatus(`Урон: ${fmt(amount)}. Барьер поглотил ${fmt(absorbed)}, по HP прошло ${fmt(passed)}.`);return}
+ const hp=e.target.closest('[data-hp-action]');if(hp){const id=hp.dataset.id,field=document.querySelector(`[data-hp-amount="${CSS.escape(id)}"]`),amount=Math.max(0,Math.ceil(num(field?.value,0)-1e-9));let absorbed=0,passed=0;mutateBattleParticipant(id,p=>{const entry=battleEntry(p.characterId);if(!entry)return;const max=battleStats(p,entry).hp;if(hp.dataset.hpAction==='full')p.currentHp=max;else if(hp.dataset.hpAction==='damage'){let incoming=amount;for(const shield of p.effects.filter(x=>x.stat==='barrier'&&x.barrierCurrent>0)){const taken=Math.min(shield.barrierCurrent,incoming);shield.barrierCurrent=Math.max(0,shield.barrierCurrent-taken);incoming-=taken;absorbed+=taken;if(incoming<=0)break;}passed=incoming;p.currentHp=Math.max(0,(p.currentHp??max)-incoming);}else p.currentHp=Math.min(max,(p.currentHp??max)+amount)});if(hp.dataset.hpAction==='damage')setStatus(`Урон: ${fmt(amount)}. Барьер поглотил ${fmt(absorbed)}, по HP прошло ${fmt(passed)}.`);return}
  const end=e.target.closest('[data-end-post]');if(end){mutateBattleParticipant(end.dataset.endPost,p=>{p.effects=p.effects.map(x=>({...x,remaining:x.remaining>0?x.remaining-1:x.remaining})).filter(x=>x.remaining!==0);});setStatus('Пост завершён: длительность эффектов обновлена.');}
 }
 let calcExpression='',calcJustEvaluated=false;
